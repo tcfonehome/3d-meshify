@@ -1,5 +1,6 @@
-<!-- 3D Meshify v1.2.1.0.0
+<!-- 3D Meshify v1.3.0.0.0
      Version history (GENERATION.MAJOR.MINOR.PATCH.BUILD; a new generation keeps every earlier setting and ability):
+     1.3.0.0.0  2026-11-26  Scan without a mat (default): surface tracking from the table's own pattern, learned-surface object split, real-size entry; mat kept as an option.
      1.2.1.0.0  2026-11-26  Removed Single photo and Photos or video buttons (scan by live camera or recorded video only).
      1.2.0.0.0  2026-11-26  Record scan video with automatic best-frame-per-angle picking; clearer blocked-camera message.
      1.1.0.0.0  2026-11-26  Live scan: in-app camera, real-time mat tracking, auto-capture by angle, coverage dome, guidance, auto build.
@@ -9,7 +10,7 @@
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>3D Meshify v1.2.1.0.0</title>
+<title>3D Meshify v1.3.0.0.0</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +36,8 @@
   --stage: #0B0F14; --stage2: #141A21; --ok: #5BC08A; --warn: #E3A34A; --bad: #F0675A; color-scheme: dark }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
+body.free .mat-only, body:not(.free) .free-only { display: none !important }
+.rail { counter-reset: step } .rail .card h2 .n::before { counter-increment: step; content: counter(step) }
 html, body { min-height: 100%; max-width: 100%; overflow-x: hidden }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5 }
 html { scroll-padding-top: calc(var(--top-h) + 12px) }
@@ -200,7 +203,7 @@ html.live-open, html.live-open body { overflow: hidden }
 <header class="topbar">
   <div class="brand">
     <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="20" width="30" height="11" rx="2" fill="var(--sunk)" stroke="var(--line)"/><rect x="4" y="22" width="5" height="5" fill="var(--ink)"/><rect x="25" y="22" width="5" height="5" fill="var(--ink)"/><path d="M11 25 L14 12 L20 12 L23 25 Z" fill="var(--accent)"/><path d="M17 3v5M9 6l2.5 3.5M25 6l-2.5 3.5" stroke="var(--heat)" stroke-width="2" stroke-linecap="round"/></svg>
-    <div><h1>3D Meshify <button type="button" class="ver" id="verBtn" title="">v1.2.1.0.0</button></h1><p id="subtitle">Created by Torry Mendoza · built with Claude Opus 5.5 (claude-opus-5-5)</p></div>
+    <div><h1>3D Meshify <button type="button" class="ver" id="verBtn" title="">v1.3.0.0.0</button></h1><p id="subtitle">Created by Torry Mendoza · built with Claude Opus 5.5 and Fable 5.2 (claude-opus-5-5, claude-fable-5-2)</p></div>
   </div>
   <div class="top-actions">
     <div class="cfg-bar" role="group" aria-label="Saved settings">
@@ -220,7 +223,7 @@ html.live-open, html.live-open body { overflow: hidden }
   <div class="grid">
     <div class="rail">
       <section class="card" id="matCard">
-        <h2><span class="n">1</span>Print the scan mat</h2>
+        <h2><span class="n"></span>Print the scan mat</h2>
         <p class="hint expl" style="margin:-2px 0 10px">The mat is a 180 mm square ringed by 20 coded markers. Every photo sees some of them, which tells the app exactly where the phone was, so the photos can be combined. Print it at <b>100 % / Actual size</b> on plain paper, lay it flat on a table and put the object in the middle. Use the white centre for dark or coloured objects and the black centre for white or very light ones.</p>
         <div class="fields">
           <div class="fld"><span class="lbl">Paper</span><div class="seg" role="group" aria-label="Paper"><button type="button" data-paper="a4" aria-pressed="true">A4</button><button type="button" data-paper="letter" aria-pressed="false">Letter</button></div></div>
@@ -237,16 +240,26 @@ html.live-open, html.live-open body { overflow: hidden }
       </section>
 
       <section class="card" id="shotCard">
-        <h2><span class="n">2</span>Scan <small id="shotCount"></small></h2>
-        <p class="hint" style="margin:-2px 0 10px"><b>Start live scan</b> shows the camera with a guide: walk slowly round the object and the app grabs a frame by itself each time you reach a new angle. <b>Record scan video</b> does the same from a video, for places where the page cannot use the camera directly (like the Claude viewer): film a slow 30 to 60 second walk round the object, low, then higher, then from above.</p>
+        <h2><span class="n"></span>Scan <small id="shotCount"></small></h2>
+        <div class="fld" style="margin-bottom:12px"><span class="lbl">Surface under the object</span><div class="seg" role="group" aria-label="Surface under the object"><button type="button" data-surface="free" aria-pressed="true" title="The app finds the table surface by itself">No mat</button><button type="button" data-surface="mat" aria-pressed="false" title="Print a marker mat: slower to set up, more exact, real millimetres">Printed mat</button></div></div>
+        <p class="hint free-only" style="margin:-2px 0 10px">Put the object on a flat surface and scan it. The app finds the surface by itself from its grain, print or specks and follows it to work out where the phone is. <b>Start live scan</b> shows the camera with a guide. <b>Record scan video</b> does the same from a video, for places where the page cannot use the camera directly (like the Claude viewer).</p>
+        <p class="hint mat-only" style="margin:-2px 0 10px"><b>Start live scan</b> shows the camera with a guide: walk slowly round the object and the app grabs a frame by itself each time you reach a new angle. <b>Record scan video</b> does the same from a video, for places where the page cannot use the camera directly (like the Claude viewer): film a slow 30 to 60 second walk round the object, low, then higher, then from above.</p>
         <div class="expl">
-          <ol class="steps">
+          <ol class="steps free-only">
+            <li>The surface must show some pattern: wood grain, a tablecloth, a newspaper, speckled stone. A plain, glossy or glass top will not work; lay a newspaper or patterned cloth under the object.</li>
+            <li>Pick a surface that is a different colour from the object, and clear other things away from it.</li>
+            <li>Even, soft light. Nothing may move while you scan: not the object, not the cloth.</li>
+            <li>Start with the object in the middle of the picture, looking down at about 35°. Walk slowly all the way round (about 30 seconds), go round again from higher up (about 60°), then finish with a few seconds from almost straight above.</li>
+            <li>Keep the object in the middle and plenty of the surface round it in view the whole time. No zoom.</li>
+            <li>After building, measure one side of the real object and type it in under Real size: without a mat the app cannot know how big things are.</li>
+          </ol>
+          <ol class="steps mat-only">
             <li>Even, soft light (no harsh shadows). Don't move the object or the mat while scanning.</li>
             <li>Walk around the table: one loop looking down at about 35°, a second loop at about 60°, then a few seconds from almost straight above.</li>
             <li>Keep the whole object and plenty of markers in every frame. Fill the frame with the mat, not the room.</li>
             <li>No zoom, no portrait mode. Move slowly so frames stay sharp.</li>
           </ol>
-                  </div>
+        </div>
         <div class="row">
           <button type="button" class="primary btn-ic" id="liveBtn" title="Scan live with the camera: walk round the object and frames are captured by themselves"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2" fill="currentColor"/><path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3"/></svg>Start live scan</button>
           <label class="filebtn primary btn-ic" title="Opens the camera in video mode: walk round the object for about 30 seconds"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="4" width="9.5" height="8" rx="1.5"/><path d="M11 7l3.5-2v6L11 9Z"/></svg>Record scan video<input type="file" id="vidIn" accept="video/*" capture="environment"></label>
@@ -262,23 +275,25 @@ html.live-open, html.live-open body { overflow: hidden }
       </section>
 
       <section class="card" id="buildCard">
-        <h2><span class="n">3</span>Build the model</h2>
-        <p class="hint expl" style="margin:-2px 0 10px">Each photo is split into "mat" and "object" by comparing it with the known mat pattern. A block of tiny cubes (voxels) above the mat is then carved: any cube that some photos see as bare mat is removed. What survives is the object's outline from every angle (its "visual hull"), which is turned into a smooth, closed, printable mesh.</p>
+        <h2><span class="n"></span>Build the model</h2>
+        <p class="hint expl free-only" style="margin:-2px 0 10px">The app learns what the bare surface looks like from all the frames together: each spot on it is seen from many sides and the object hides it from only some. Anything that does not look like the surface is taken as object. A block of tiny cubes (voxels) is then carved: any cube that some frames see as bare surface is removed. What survives is the object's outline from every angle (its "visual hull"), which is turned into a smooth, closed, printable mesh.</p>
+        <p class="hint expl mat-only" style="margin:-2px 0 10px">Each photo is split into "mat" and "object" by comparing it with the known mat pattern. A block of tiny cubes (voxels) above the mat is then carved: any cube that some photos see as bare mat is removed. What survives is the object's outline from every angle (its "visual hull"), which is turned into a smooth, closed, printable mesh.</p>
         <div class="fields">
           <div class="fld"><label for="detail">Detail</label><select id="detail"><option value="96">Draft (fast)</option><option value="144" selected>Normal</option><option value="200">Fine</option><option value="260">Very fine (slow)</option></select></div>
           <div class="fld"><label for="work">Photo size used</label><select id="work"><option value="1024" selected>1024 px (phones)</option><option value="1440">1440 px</option><option value="2048">2048 px (computers)</option></select></div>
-          <div class="fld"><label for="boxD">Object fits in Ø</label><div class="unit" data-u="mm"><input type="number" id="boxD" value="110" min="20" max="124" step="1" inputmode="decimal"></div></div>
-          <div class="fld"><label for="boxH">Taller than</label><div class="unit" data-u="mm"><input type="number" id="boxH" value="100" min="10" max="250" step="1" inputmode="decimal"></div></div>
+          <div class="fld mat-only"><label for="boxD">Object fits in Ø</label><div class="unit" data-u="mm"><input type="number" id="boxD" value="110" min="20" max="124" step="1" inputmode="decimal"></div></div>
+          <div class="fld mat-only"><label for="boxH">Taller than</label><div class="unit" data-u="mm"><input type="number" id="boxH" value="100" min="10" max="250" step="1" inputmode="decimal"></div></div>
         </div>
-        <div class="sub">Telling the object from the mat</div>
+        <div class="sub">Telling the object from the <span class="mat-only">mat</span><span class="free-only">surface</span></div>
         <div class="fields">
           <div class="fld"><label for="tLum">Shadow allowance</label><div class="unit" data-u="%"><input type="number" id="tLum" value="38" min="5" max="80" step="1" inputmode="numeric"></div></div>
           <div class="fld"><label for="tChroma">Colour tolerance</label><div class="unit" data-u="%"><input type="number" id="tChroma" value="12" min="3" max="50" step="1" inputmode="numeric"></div></div>
           <div class="fld"><label for="votes">Photos needed to carve</label><div class="unit" data-u=""><input type="number" id="votes" value="2" min="1" max="8" step="1" inputmode="numeric"></div></div>
           <div class="fld"><label for="pad">Edge safety</label><div class="unit" data-u="px"><input type="number" id="pad" value="1" min="0" max="8" step="1" inputmode="numeric"></div></div>
         </div>
-        <label class="check" style="margin-top:10px"><input type="checkbox" id="useTable" checked>Also use the table around the mat</label>
-        <p class="hint expl"><b>Also use the table around the mat</b>: the table and paper round the mat are learned from all the photos together, so the parts of the object seen against the table can be carved too. This matters for tall objects and low photos. Turn it off if the table is very busy or the same colour as the object. <b>Shadow allowance</b>: how much darker than paper a mat pixel may be and still count as mat (raise it if shadows turn into a skirt round the base). <b>Colour tolerance</b>: how far from paper white a pixel may be tinted (lower it for pale objects). <b>Photos needed to carve</b>: how many photos must see a spot as bare mat before it is carved away (raise it if the model has holes). <b>Edge safety</b>: grows each object outline by this many pixels so small mistakes never cut into the object.</p>
+        <label class="check mat-only" style="margin-top:10px"><input type="checkbox" id="useTable" checked>Also use the table around the mat</label>
+        <p class="hint expl free-only"><b>Shadow allowance</b>: how much darker than the open surface a spot may be and still count as surface (raise it if the object's shadow is taken as object). <b>Colour tolerance</b>: how far a pixel may differ from the learned surface and still count as surface (lower it if the object is close to the surface in colour; raise it if bare surface shows red in the photo check). <b>Photos needed to carve</b>: how many frames must see a spot as bare surface before it is carved away. <b>Edge safety</b>: no carving within this many pixels of the object's outline.</p>
+        <p class="hint expl mat-only"><b>Also use the table around the mat</b>: the table and paper round the mat are learned from all the photos together, so the parts of the object seen against the table can be carved too. This matters for tall objects and low photos. Turn it off if the table is very busy or the same colour as the object. <b>Shadow allowance</b>: how much darker than paper a mat pixel may be and still count as mat (raise it if shadows turn into a skirt round the base). <b>Colour tolerance</b>: how far from paper white a pixel may be tinted (lower it for pale objects). <b>Photos needed to carve</b>: how many photos must see a spot as bare mat before it is carved away (raise it if the model has holes). <b>Edge safety</b>: grows each object outline by this many pixels so small mistakes never cut into the object.</p>
         <div class="sub">Clean-up</div>
         <div class="fields">
           <div class="fld"><label for="smooth">Smoothing</label><select id="smooth"><option value="0">None (blocky)</option><option value="4">Light</option><option value="10" selected>Medium</option><option value="24">Strong</option></select></div>
@@ -292,7 +307,7 @@ html.live-open, html.live-open body { overflow: hidden }
       </section>
 
       <section class="card" id="exportCard">
-        <h2><span class="n">4</span>Download</h2>
+        <h2><span class="n"></span>Download</h2>
         <div class="fields">
           <div class="fld span2"><label for="fname">File name</label><input type="text" id="fname" value="scan" maxlength="60" spellcheck="false"></div>
         </div>
@@ -309,18 +324,24 @@ html.live-open, html.live-open body { overflow: hidden }
     <div class="stagebox">
       <div class="stage" id="stage">
         <div class="tools">
-          <div class="seg" role="group" aria-label="Show"><button type="button" id="vModel" aria-pressed="true">Model</button><button type="button" id="vCams" aria-pressed="true">Cameras</button><button type="button" id="vMat" aria-pressed="true">Mat</button></div>
+          <div class="seg" role="group" aria-label="Show"><button type="button" id="vModel" aria-pressed="true">Model</button><button type="button" id="vCams" aria-pressed="true">Cameras</button><button type="button" id="vMat" class="mat-only" aria-pressed="true">Mat</button></div>
           <div class="seg" role="group" aria-label="View"><button type="button" id="vReset">Reset view</button></div>
         </div>
-        <div class="empty-stage" id="emptyStage"><div>Add photos of your object on the mat, then press <b>Build 3D model</b>. Each photo shows up here as a little camera where it was taken.</div></div>
+        <div class="empty-stage" id="emptyStage"><div>Scan your object, then press <b>Build 3D model</b>. Each frame shows up here as a little camera where it was taken.</div></div>
         <div class="busy" id="busy" hidden><div><span class="spin"></span><span id="busyText">Working…</span></div></div>
       </div>
 
       <section class="card" id="resultCard">
         <h2>Result</h2>
         <div class="stats" id="stats"><div class="stat"><div class="k">Status</div><div class="v">No model yet</div></div></div>
+        <div class="fields" id="sizeRow" hidden style="margin:12px 0 4px">
+          <div class="fld"><label for="realDim">Real size: I measured the</label><select id="realDim"><option value="h">Height</option><option value="w">Longest side across</option></select></div>
+          <div class="fld"><label for="realMM">It is</label><div class="unit" data-u="mm"><input type="number" id="realMM" min="1" max="5000" step="0.1" inputmode="decimal" placeholder="e.g. 80"></div></div>
+          <div class="fld span2"><button type="button" class="primary" id="realApply">Set the size</button></div>
+        </div>
         <ul class="checks" id="checks"></ul>
-        <p class="hint expl">How accurate is this? With 25 or more sharp photos at two heights, the outside shape is usually within about 1 mm on a 50 to 100 mm object. This method sees outlines only, so it can't see into hollows that no photo looks straight through: the inside of a cup, a deep dent or the gap under an arch are filled in. Very shiny, see-through or mat-coloured objects confuse it.</p>
+        <p class="hint expl free-only">How accurate is this? Without a mat the shape comes from following the surface, which on a made-up test scene placed the cameras within about 1 mm, but real surfaces and real phones are harder, so expect a softer result than with the printed mat. The size comes only from the one measurement you type in. The method sees outlines only, so hollows that no frame looks straight through (the inside of a cup, a deep dent) come out filled in. Very shiny, see-through or surface-coloured objects confuse it.</p>
+        <p class="hint expl mat-only">How accurate is this? With 25 or more sharp photos at two heights, the outside shape is usually within about 1 mm on a 50 to 100 mm object. This method sees outlines only, so it can't see into hollows that no photo looks straight through: the inside of a cup, a deep dent or the gap under an arch are filled in. Very shiny, see-through or mat-coloured objects confuse it.</p>
       </section>
 
       <section class="card" id="inspCard">
@@ -330,8 +351,8 @@ html.live-open, html.live-open body { overflow: hidden }
           <button type="button" id="dropShot" disabled>Leave this photo out</button>
         </div>
         <div class="insp"><canvas id="insp" width="800" height="600" aria-label="Selected photo with overlays"></canvas></div>
-        <div class="legend"><span><i style="background:#22c55e"></i>found markers</span><span><i style="background:#3b82f6"></i>seen as mat</span><span><i style="background:#ef4444"></i>seen as object</span><span><i style="background:#f59e0b"></i>model outline</span></div>
-        <p class="hint expl">Pick a photo above to check it. Blue should cover the bare mat and red the object (shadows may be red, that is fine). If blue spills onto the object, lower the colour tolerance or leave that photo out. The orange outline is the finished model drawn back onto the photo: it should hug the object.</p>
+        <div class="legend"><span><i style="background:#22c55e"></i>found markers or surface points</span><span><i style="background:#3b82f6"></i>seen as mat or surface</span><span><i style="background:#ef4444"></i>seen as object</span><span><i style="background:#f59e0b"></i>model outline</span></div>
+        <p class="hint expl">Pick a photo above to check it. Blue should cover the bare mat or surface and red the object (shadows may be red, that is fine). If blue spills onto the object, lower the colour tolerance or leave that photo out. The orange outline is the finished model drawn back onto the photo: it should hug the object.</p>
       </section>
 
       <p class="foot">Works offline in your phone's browser once loaded: photos never leave the device. Everything is computed on the phone, so Fine detail on 40 photos can take a minute on older phones.</p>
@@ -1576,14 +1597,173 @@ window.addEventListener('error', e => { const s = document.getElementById('build
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { edgeTable, triTable } from 'three/addons/objects/MarchingCubes.js';
+// ===================== Scanning without a mat: tracking the table surface =====================
+// The table's own pattern (grain, print, specks) is used in place of printed markers. Every frame is flattened to a top-down view of the
+// table with the last known camera position, corner features are matched against a growing map of table points, and the match gives the
+// new camera position. Points that are not on the table (the object, the room) do not stay put in the top-down view and drop out.
+// The map starts with a guessed camera tilt; once the phone has moved round far enough the true tilt is solved from all the frames.
+const FREE = { L: 640, N: 560, half: 280, D: 400, f0: 0.82, cell: 16, gate: 22, minScore: 4 };
+const BRIEF = (() => { let s = 20261126; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, p = new Int8Array(1024);
+  for (let i = 0; i < 1024; i++) p[i] = Math.max(-12, Math.min(12, Math.round((r() + r() + r() + r() - 2) * 10))); return p; })();
+function boxSum(src, N, M, r) { // sum over a (2r+1) square window, zero outside the image
+  const tmp = new Float32Array(N * M), out = new Float32Array(N * M);
+  for (let y = 0; y < M; y++) { let s = 0; const o = y * N; for (let x = -r; x < N; x++) { if (x + r < N) s += src[o + x + r]; if (x - r - 1 >= 0) s -= src[o + x - r - 1]; if (x >= 0) tmp[o + x] = s; } }
+  for (let x = 0; x < N; x++) { let s = 0; for (let y = -r; y < M; y++) { if (y + r < M) s += tmp[(y + r) * N + x]; if (y - r - 1 >= 0) s -= tmp[(y - r - 1) * N + x]; if (y >= 0) out[y * N + x] = s; } }
+  return out; }
+const pop32 = v => { v = v - ((v >>> 1) & 0x55555555); v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return (((v + (v >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; };
+const ham = (a, b) => pop32(a[0] ^ b[0]) + pop32(a[1] ^ b[1]) + pop32(a[2] ^ b[2]) + pop32(a[3] ^ b[3]) + pop32(a[4] ^ b[4]) + pop32(a[5] ^ b[5]) + pop32(a[6] ^ b[6]) + pop32(a[7] ^ b[7]);
+const hp = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
+function freeGray(src, sw, sh, w, h) { const c = toCanvas(src, sw, sh, w, h), d = c.getContext('2d').getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) / 256;
+  const b = boxSum(g, w, h, 1); for (let i = 0; i < b.length; i++) b[i] /= 9; return { w, h, g: b }; }
+function freeRect(img, H) { // top-down view of the table plane as seen through homography H (plane units -> centred image pixels)
+  const N = FREE.N, half = FREE.half, s = 2 * half / N, out = new Float32Array(N * N), ok = new Float32Array(N * N), { w, h, g } = img, cx = w / 2 - 0.5, cy = h / 2 - 0.5;
+  for (let j = 0; j < N; j++) { const Y = half - (j + 0.5) * s, X = -half + 0.5 * s;
+    let a = H[0] * X + H[1] * Y + H[2], b = H[3] * X + H[4] * Y + H[5], c = H[6] * X + H[7] * Y + H[8]; const da = H[0] * s, db = H[3] * s, dc = H[6] * s;
+    for (let i = 0; i < N; i++, a += da, b += db, c += dc) { if (c <= 1e-9) continue;
+      const u = a / c + cx, v = b / c + cy; if (u < 1 || v < 1 || u >= w - 2 || v >= h - 2) continue;
+      const ui = u | 0, vi = v | 0, fu = u - ui, fv = v - vi, k = vi * w + ui;
+      out[j * N + i] = (g[k] * (1 - fu) + g[k + 1] * fu) * (1 - fv) + (g[k + w] * (1 - fu) + g[k + w + 1] * fu) * fv; ok[j * N + i] = 1; } }
+  return { out, ok }; }
+function freeFeatures(R) { // corners (smallest eigenvalue of the gradient matrix), the best one per grid cell, each with a 256-bit descriptor
+  const N = FREE.N, n2 = N * N, sm = boxSum(R.out, N, N, 2), okc = boxSum(R.ok, N, N, 15), xx = new Float32Array(n2), yy = new Float32Array(n2), xy = new Float32Array(n2);
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = y * N + x, gx = (sm[i + 1] - sm[i - 1]) * 0.02, gy = (sm[i + N] - sm[i - N]) * 0.02; xx[i] = gx * gx; yy[i] = gy * gy; xy[i] = gx * gy; }
+  const A = boxSum(xx, N, N, 3), B = boxSum(yy, N, N, 3), C = boxSum(xy, N, N, 3), sc = new Float32Array(n2), full = 31 * 31 - 0.5;
+  for (let i = 0; i < n2; i++) { if (okc[i] < full) continue; const a = A[i], b = B[i], c = C[i]; sc[i] = (a + b) / 2 - Math.sqrt((a - b) * (a - b) / 4 + c * c); }
+  const cs = FREE.cell, out = [];
+  for (let cy = 0; cy < N; cy += cs) for (let cx = 0; cx < N; cx += cs) { let best = FREE.minScore, bi = -1;
+    for (let y = cy; y < Math.min(N, cy + cs); y++) for (let x = cx; x < Math.min(N, cx + cs); x++) { const v = sc[y * N + x]; if (v > best) { best = v; bi = y * N + x; } }
+    if (bi < 0) continue; const x = bi % N, y = (bi / N) | 0; if (x < 14 || y < 14 || x > N - 15 || y > N - 15) continue;
+    if (sc[bi - 1] > best || sc[bi + 1] > best || sc[bi - N] > best || sc[bi + N] > best || sc[bi - N - 1] > best || sc[bi - N + 1] > best || sc[bi + N - 1] > best || sc[bi + N + 1] > best) continue;
+    const dx = sc[bi - 1] - 2 * best + sc[bi + 1], dy = sc[bi - N] - 2 * best + sc[bi + N];
+    const ox = dx < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (sc[bi - 1] - sc[bi + 1]) / dx)) : 0, oy = dy < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (sc[bi - N] - sc[bi + N]) / dy)) : 0;
+    const d = new Uint32Array(8); for (let k = 0; k < 256; k++) { const o = 4 * k; if (sm[(y + BRIEF[o + 1]) * N + x + BRIEF[o]] < sm[(y + BRIEF[o + 3]) * N + x + BRIEF[o + 2]]) d[k >> 5] |= 1 << (k & 31); }
+    out.push({ x: x + 0.5 + ox, y: y + 0.5 + oy, d, s: best }); }
+  return out; }
+function freeH0(f) { const e = Math.PI / 4, c = Math.cos(e), s = Math.sin(e), D = FREE.D; return [f, 0, 0, 0, -f * s, 0, 0, c, D]; } // camera 45 degrees up, looking at the origin
+function freeRansac(src, dst, thr, iters) { // homography src -> dst that most pairs agree with
+  const n = src.length; if (n < 8) return null; let seed = 1234567, bestN = 0, bestH = null; const t2 = thr * thr, rnd = () => (seed = (seed * 16807) % 2147483647) % n;
+  const count = (H, mark) => { let c = 0; for (let i = 0; i < n; i++) { const p = hp(H, src[i][0], src[i][1]), dx = p[0] - dst[i][0], dy = p[1] - dst[i][1], ok = dx * dx + dy * dy < t2; if (ok) c++; if (mark) mark[i] = ok ? 1 : 0; } return c; };
+  for (let it = 0; it < iters; it++) { const a = rnd(); let b = rnd(), c = rnd(), d = rnd(); if (a === b || a === c || a === d || b === c || b === d || c === d) continue;
+    const H = homography([src[a], src[b], src[c], src[d]], [dst[a], dst[b], dst[c], dst[d]]); if (!isFinite(H[0]) || Math.abs(H[8]) < 1e-12) continue;
+    const k = count(H); if (k > bestN) { bestN = k; bestH = H; if (k > 0.85 * n) break; } }
+  if (!bestH || bestN < 8) return null; const inl = new Uint8Array(n); let H = bestH, k = 0;
+  for (let r = 0; r < 3; r++) { count(H, inl); const s = [], d = []; for (let i = 0; i < n; i++) if (inl[i]) { s.push(src[i]); d.push(dst[i]); } if (s.length < 8) return null; H = homography(s, d); }
+  k = count(H, inl); return { H, inl, n: k }; }
+// With the focal length known, find how the map must be straightened so every frame is a possible camera view of a flat, undistorted table.
+function freeUpgrade(Hs, f) { let q = [0, 0, 1, 0], lam = 1e-3; const n = Hs.length * 2, D = FREE.D, r0 = new Float64Array(n), r1 = new Float64Array(n), J = new Float64Array(n * 4);
+  const res = (q, out) => { let s = 0; for (let i = 0; i < Hs.length; i++) { const H = Hs[i], g = (ax, ay, az) => [(H[0] * ax + H[1] * ay + H[2] * az) / f, (H[3] * ax + H[4] * ay + H[5] * az) / f, H[6] * ax + H[7] * ay + H[8] * az];
+    const a = g(1, 0, q[0] / D), b = g(q[1], q[2], q[3] / D), na = a[0] * a[0] + a[1] * a[1] + a[2] * a[2], nb = b[0] * b[0] + b[1] * b[1] + b[2] * b[2];
+    const e1 = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / Math.sqrt(na * nb), e2 = (na - nb) / (na + nb); out[2 * i] = e1; out[2 * i + 1] = e2; s += e1 * e1 + e2 * e2; } return s; };
+  let cost = res(q, r0);
+  for (let it = 0; it < 40; it++) { for (let k = 0; k < 4; k++) { const p = q.slice(); p[k] += 1e-6; res(p, r1); for (let i = 0; i < n; i++) J[i * 4 + k] = (r1[i] - r0[i]) / 1e-6; }
+    const A = new Float64Array(16), g = new Float64Array(4); for (let i = 0; i < n; i++) for (let a = 0; a < 4; a++) { g[a] -= J[i * 4 + a] * r0[i]; for (let b = 0; b < 4; b++) A[a * 4 + b] += J[i * 4 + a] * J[i * 4 + b]; }
+    let improved = false; for (let tries = 0; tries < 8; tries++) { const Ad = Array.from(A); for (let a = 0; a < 4; a++) Ad[a * 5] *= 1 + lam; const dx = solveN(Ad, Array.from(g), 4); if (!dx) { lam *= 10; continue; }
+      const p = q.map((v, k) => v + dx[k]), c = res(p, r1); if (c < cost) { const gain = cost - c; q = p; cost = c; r0.set(r1); lam = Math.max(lam / 3, 1e-9); improved = gain > 1e-14; break; } lam *= 8; }
+    if (!improved) break; }
+  return { Ainv: [1, q[1], 0, 0, q[2], 0, q[0] / D, q[3] / D, 1], rms: Math.sqrt(cost / n) }; }
+function freeCam(pose) { const R = pose.R, t = pose.t, C = [-(R[0] * t[0] + R[3] * t[1] + R[6] * t[2]), -(R[1] * t[0] + R[4] * t[1] + R[7] * t[2]), -(R[2] * t[0] + R[5] * t[1] + R[8] * t[2])];
+  return { C, el: Math.atan2(C[2], Math.hypot(C[0], C[1])) * 180 / Math.PI, az: Math.atan2(C[1], C[0]) * 180 / Math.PI, dist: Math.hypot(...C) }; }
+function freeLook(poses) { // where the cameras are looking on the table, and how far away they are
+  const hx = [], hy = []; for (const p of poses) { const c = freeCam(p).C, R = p.R, l = -c[2] / R[8]; if (!(l > 0) || c[2] <= 0) continue; hx.push(c[0] + l * R[6]); hy.push(c[1] + l * R[7]); }
+  if (hx.length < 3) return null; const ox = median(hx), oy = median(hy), d = median(poses.map(p => { const c = freeCam(p).C; return Math.hypot(c[0] - ox, c[1] - oy, c[2]); })); return { ox, oy, d }; }
+function freeTracker(sw, sh) {
+  const sc = FREE.L / Math.max(sw, sh), w = Math.round(sw * sc), h = Math.round(sh * sc), half = FREE.half, s = 2 * half / FREE.N, gN = Math.ceil(2 * half / FREE.gate);
+  let f = FREE.f0 * FREE.L, H = freeH0(f), grid = null, vel = null, lost = 0, idx = 0, nOk = 0, pruneFrom = 0, metric = false, nextRebase = 10;
+  const P = [], frames = [];
+  const cellOf = (x, y) => { const cx = Math.floor((x + half) / FREE.gate), cy = Math.floor((y + half) / FREE.gate); return cx < 0 || cy < 0 || cx >= gN || cy >= gN ? -1 : cy * gN + cx; };
+  const regrid = () => { grid = Array.from({ length: gN * gN }, () => []); for (let i = 0; i < P.length; i++) { const p = P[i]; if (p.dead) continue; const c = cellOf(p.x, p.y); if (c >= 0) grid[c].push(i); } };
+  const around = (X, Y, rad, fn) => { const r = Math.ceil(rad / FREE.gate), cx = Math.floor((X + half) / FREE.gate), cy = Math.floor((Y + half) / FREE.gate);
+    for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) { if (x < 0 || y < 0 || x >= gN || y >= gN) continue; for (const pi of grid[y * gN + x]) if (!P[pi].dead) fn(pi, P[pi]); } };
+  function match(F, gate) { const out = [], g2 = gate * gate, taken = new Map();
+    for (let fi = 0; fi < F.length; fi++) { const q = F[fi]; let b = 999, b2 = 999, bi = -1;
+      around(q.X, q.Y, gate, (pi, p) => { const dx = p.x - q.X, dy = p.y - q.Y; if (dx * dx + dy * dy > g2) return; const hd = ham(p.d, q.d); if (hd < b) { b2 = b; b = hd; bi = pi; } else if (hd < b2) b2 = hd; });
+      if (bi >= 0 && b <= 72 && b < 0.85 * b2) { const o = taken.get(bi); if (!o || o.b > b) taken.set(bi, { fi, b }); } }
+    for (const [pi, o] of taken) out.push([o.fi, pi]); return out; }
+  function rebase(final) { // straighten the map and put its origin where the cameras look
+    const ok = frames.filter(fr => fr.ok), step = Math.max(1, Math.floor(ok.length / 60)), sub = ok.filter((_, i) => i % step === 0), up = freeUpgrade(sub.map(fr => fr.H), f);
+    if (!(up.rms < 0.08)) return false;
+    const poses = sub.map(fr => poseFromH(mul3(fr.H, up.Ainv), f)), cams = poses.map(freeCam); if (cams.some(c => !(c.C[2] > 0) || c.el < 3)) return false;
+    const look = freeLook(poses); if (!look) return false;
+    const az = cams.map(c => c.az), span = Math.max(...az.map(a => Math.abs(((a - az[0] + 540) % 360) - 180)));
+    if (!final && span < 18) return false;
+    const k = FREE.D / look.d, Mi = mul3(up.Ainv, [1 / k, 0, look.ox, 0, 1 / k, look.oy, 0, 0, 1]), M = inv3(Mi);
+    for (const p of P) { const q = hp(M, p.x, p.y), n = Math.min(p.n, 8); p.x = q[0]; p.y = q[1]; p.sx = q[0] * n; p.sy = q[1] * n; }
+    for (const fr of ok) { fr.H = mul3(fr.H, Mi); const z = fr.H[8]; for (let i = 0; i < 9; i++) fr.H[i] /= z; }
+    H = mul3(H, Mi); const z = H[8]; for (let i = 0; i < 9; i++) H[i] /= z; regrid(); metric = true; return true; }
+  const norm9 = M => { const z = M[8]; return M.map(x => x / z); };
+  function sane(Crel, loose) { // the table cannot jump, flip or change size much between two frames
+    const q = [[-120, -120], [120, -120], [120, 120], [-120, 120]].map(p => hp(Crel, p[0], p[1])); let ar = 0, cx = 0, cy = 0;
+    for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; ar += a[0] * b[1] - a[1] * b[0]; cx += a[0] / 4; cy += a[1] / 4; }
+    ar /= 2 * 240 * 240; return isFinite(ar) && ar > (loose ? 0.3 : 0.5) && ar < (loose ? 3.3 : 2) && Math.hypot(cx, cy) < (loose ? 260 : 150); }
+  function push(src, time, extra) {
+    const img = freeGray(src, sw, sh, w, h), fr = { t: time, i: idx++, ok: false, extra };
+    const feats = Hp => { const F = freeFeatures(freeRect(img, Hp)); for (const q of F) { q.X = -half + q.x * s; q.Y = half - q.y * s; } return F; };
+    if (!nOk) { const F = feats(H); if (F.length < 40) return { ok: false, why: 'flat', n: F.length };
+      const ids = [], uv = []; for (const q of F) { P.push({ x: q.X, y: q.Y, d: q.d, n: 1, born: fr.i, sx: q.X, sy: q.Y }); ids.push(P.length - 1); const u = hp(H, q.X, q.Y); uv.push(u[0], u[1]); }
+      regrid(); Object.assign(fr, { ok: true, H: H.slice(), ids, uv, n: F.length }); frames.push(fr); nOk++; return { ok: true, n: F.length, move: 0, frame: fr }; }
+    const need = lost ? 24 : 14;
+    const attempt = (Hp, gate, thr) => { const F = feats(Hp), m = match(F, gate); if (m.length < need) return null;
+      const r = freeRansac(m.map(([, pi]) => [P[pi].x, P[pi].y]), m.map(([fi]) => [F[fi].X, F[fi].Y]), thr, 150); if (!r || r.n < need) return null;
+      const Hn = norm9(mul3(Hp, r.H)); if (!sane(mul3(inv3(H), Hn), lost > 0)) return null; let mv = 0; m.forEach(([fi, pi], k) => { if (r.inl[k]) mv += Math.hypot(F[fi].X - P[pi].x, F[fi].Y - P[pi].y); });
+      return { F, m, r, Hp, Hn, mv: mv / r.n, wide: gate > FREE.gate }; };
+    let A = (vel && attempt(norm9(mul3(H, vel)), FREE.gate, 2)) || attempt(H, FREE.gate, 2) || attempt(H, FREE.gate * 3, 3) || (vel && attempt(norm9(mul3(H, vel)), FREE.gate * 3, 3));
+    if (A && (A.wide || A.mv > 5)) { const B = attempt(A.Hn, FREE.gate, 2); if (B && B.r.n >= 0.8 * A.r.n) A = B; else if (A.wide && A.r.n < 30) A = null; }
+    if (!A) { lost++; vel = null; frames.push(fr); return { ok: false, why: 'lost', lost }; }
+    const { F, Hp, Hn } = A, Ci = inv3(A.r.H), wasLost = lost; lost = 0; vel = wasLost ? null : mul3(inv3(H), Hn);
+    const ids = [], uv = [], used = new Uint8Array(F.length); let nIn = 0;
+    A.m.forEach(([fi, pi], k) => { if (!A.r.inl[k]) return; used[fi] = 1; const q = F[fi], p = P[pi], t = hp(Ci, q.X, q.Y), u = hp(Hp, q.X, q.Y); nIn++;
+      ids.push(pi); uv.push(u[0], u[1]); p.d = q.d; p.n++; if (p.n <= 8) { p.sx += t[0]; p.sy += t[1]; p.x = p.sx / p.n; p.y = p.sy / p.n; } });
+    for (let fi = 0; fi < F.length; fi++) { if (used[fi]) continue; const q = F[fi], t = hp(Ci, q.X, q.Y); if (!(Math.abs(t[0]) < half && Math.abs(t[1]) < half)) continue;
+      let near = false; around(t[0], t[1], 5, (pi, p) => { if (Math.abs(p.x - t[0]) < 5 && Math.abs(p.y - t[1]) < 5) near = true; }); if (near) continue;
+      P.push({ x: t[0], y: t[1], d: q.d, n: 1, born: fr.i, sx: t[0], sy: t[1] }); grid[cellOf(t[0], t[1])].push(P.length - 1); const u = hp(Hp, q.X, q.Y); ids.push(P.length - 1); uv.push(u[0], u[1]); }
+    while (pruneFrom < P.length && P[pruneFrom].born < fr.i - 3) { if (P[pruneFrom].n < 2) P[pruneFrom].dead = true; pruneFrom++; }
+    const move = Math.hypot(...hp(mul3(inv3(H), Hn), 0, 0)) + 60 * Math.abs(Math.atan2(...(() => { const a = hp(mul3(inv3(H), Hn), 0, 0), b = hp(mul3(inv3(H), Hn), 60, 0); return [b[1] - a[1], b[0] - a[0]]; })()));
+    H = Hn; Object.assign(fr, { ok: true, H: Hn.slice(), ids, uv, n: nIn }); frames.push(fr); nOk++;
+    if (nOk >= nextRebase) { if (rebase(false)) vel = null; nextRebase = Math.round(nOk * 1.6) + 4; } else if (nOk % 12 === 0) regrid();
+    return { ok: true, n: nIn, move, frame: fr, metric }; }
+  function camNow() { try { const c = freeCam(poseFromH(H, f)); return c.C[2] > 0 ? c : null; } catch (e) { return null; } }
+  function finish() { const ok = frames.filter(fr => fr.ok); if (ok.length < 8) return null;
+    const good = new Uint8Array(P.length);
+    const relocate = hinv => { const bx = P.map(() => []), by = P.map(() => []);
+      for (const fr of ok) { if (!fr.ok) continue; const Hi = hinv(fr); for (let k = 0; k < fr.ids.length; k++) { if (fr.drop && fr.drop[k]) continue; const q = hp(Hi, fr.uv[2 * k], fr.uv[2 * k + 1]); bx[fr.ids[k]].push(q[0]); by[fr.ids[k]].push(q[1]); } }
+      for (let i = 0; i < P.length; i++) { const n = bx[i].length; good[i] = 0; if (n < 3) continue; const mx = median(bx[i]), my = median(by[i]), sp = median(bx[i].map((x, k) => Math.abs(x - mx) + Math.abs(by[i][k] - my))); if (sp < 3) { P[i].x = mx; P[i].y = my; good[i] = 1; } } };
+    const pairs = fr => { const W = [], I = [], ks = []; for (let k = 0; k < fr.ids.length; k++) if (good[fr.ids[k]] && !(fr.drop && fr.drop[k])) { W.push([P[fr.ids[k]].x, P[fr.ids[k]].y]); I.push([fr.uv[2 * k], fr.uv[2 * k + 1]]); ks.push(k); } return { W, I, ks }; };
+    for (let round = 0; round < 2; round++) { relocate(fr => inv3(fr.H));
+      for (const fr of ok) { fr.drop = null; let { W, I, ks } = pairs(fr); if (W.length < 12) { fr.ok = false; continue; } let Hh = homography(W, I); fr.drop = new Uint8Array(fr.ids.length);
+        for (let i = 0; i < W.length; i++) { const p = hp(Hh, W[i][0], W[i][1]); if (Math.hypot(p[0] - I[i][0], p[1] - I[i][1]) > 2.5) fr.drop[ks[i]] = 1; }
+        ({ W, I } = pairs(fr)); if (W.length < 12) { fr.ok = false; continue; } Hh = homography(W, I); const z = Hh[8]; fr.H = Hh.map(x => x / z); } }
+    let fin = ok.filter(fr => fr.ok); if (fin.length < 8) return null;
+    // focal length: the one that lets the map be straightened best (kept near a typical phone lens when the frames cannot tell)
+    const step = Math.max(1, Math.floor(fin.length / 80)), Hs = fin.filter((_, i) => i % step === 0).map(fr => fr.H), cost = lf => { const fn = Math.exp(lf), r = freeUpgrade(Hs, fn * FREE.L).rms, d = lf - Math.log(FREE.f0); return r * r + 2e-5 * d * d; };
+    let a = Math.log(0.6), b = Math.log(1.15); const g = (Math.sqrt(5) - 1) / 2; let x1 = b - g * (b - a), x2 = a + g * (b - a), c1 = cost(x1), c2 = cost(x2);
+    for (let it = 0; it < 16; it++) { if (c1 < c2) { b = x2; x2 = x1; c2 = c1; x1 = b - g * (b - a); c1 = cost(x1); } else { a = x1; x1 = x2; c1 = c2; x2 = a + g * (b - a); c2 = cost(x2); } }
+    f = Math.exp((a + b) / 2) * FREE.L; const up = freeUpgrade(Hs, f), A = inv3(up.Ainv);
+    for (let i = 0; i < P.length; i++) if (good[i]) { const q = hp(A, P[i].x, P[i].y); P[i].x = q[0]; P[i].y = q[1]; }
+    for (const fr of fin) { fr.H = mul3(fr.H, up.Ainv); const { W, I } = pairs(fr); fr.pose = refinePose(poseFromH(fr.H, f), f, W, I, 10); }
+    const hm = fr => { const R = fr.pose.R, t = fr.pose.t; return inv3([f * R[0], f * R[1], f * t[0], f * R[3], f * R[4], f * t[1], R[6], R[7], t[2]]); };
+    for (let round = 0; round < 3; round++) { relocate(hm);
+      for (const fr of fin) { let { W, I, ks } = pairs(fr); if (W.length < 10) { fr.ok = false; continue; } fr.pose = refinePose(fr.pose, f, W, I, 8);
+        if (round === 1) { const e = new Float64Array(W.length * 2); reprojErr(fr.pose.R, fr.pose.t, f, W, I, e); for (let i = 0; i < W.length; i++) if (Math.hypot(e[2 * i], e[2 * i + 1]) > 2.2) fr.drop[ks[i]] = 1; }
+        fr.nUse = W.length; fr.rms = Math.sqrt(fr.pose.cost / W.length); } }
+    { const mr = median(fin.filter(fr => fr.ok).map(fr => fr.rms)); fin = fin.filter(fr => fr.ok && freeCam(fr.pose).C[2] > 0 && fr.rms <= Math.max(1.2, 3 * mr)); } if (fin.length < 8) return null;
+    const look = freeLook(fin.map(fr => fr.pose)); if (!look) return null; const k = FREE.D / look.d;
+    for (let i = 0; i < P.length; i++) if (good[i]) { P[i].x = k * (P[i].x - look.ox); P[i].y = k * (P[i].y - look.oy); }
+    const out = fin.map(fr => { const R = fr.pose.R, t = fr.pose.t, t2 = [k * (t[0] + R[0] * look.ox + R[1] * look.oy), k * (t[1] + R[3] * look.ox + R[4] * look.oy), k * (t[2] + R[6] * look.ox + R[7] * look.oy)], pose = { R, t: t2 }, { I } = pairs(fr);
+      return { t: fr.t, i: fr.i, extra: fr.extra, pose, cam: freeCam(pose), rms: fr.rms, n: fr.nUse, dots: I.map(p => [p[0] / w, p[1] / w]) }; });
+    let np = 0; for (let i = 0; i < P.length; i++) np += good[i];
+    return { frames: out, fN: f / FREE.L, res: up.rms, points: np, w, h }; }
+  const camOf = fr => { try { const c = freeCam(poseFromH(fr.H, f)); return c.C[2] > 0 ? c : null; } catch (e) { return null; } };
+  return { push, finish, camNow, camOf, w, h, get lost() { return lost; }, get metric() { return metric; }, get count() { return nOk; }, frames, P }; }
 // ===================== Version =====================
 /* 3D Meshify version history: see the HTML comment at the top of the page and CHANGELOG below.
    RULE FOR A NEW GENERATION (Torry, 16 Nov 2026, as in the Lattice studios): always retain the settings and abilities of the
    previous generations; saved settings from earlier generations must still load.
    Versions are GENERATION.MAJOR.MINOR.PATCH.BUILD with every level always shown. */
-const APP_VERSION = '1.2.1.0.0';
+const APP_VERSION = '1.3.0.0.0';
 const VERSION_RULE = 'Version GENERATION.MAJOR.MINOR.PATCH.BUILD, all five always shown (the generation starts at 1; any other level shows 0 until it is used). Generation = a completely new feature category or a ground-up rebuild; major = a rework that changes results or saved settings; minor = a new feature or behaviour change; patch = a fix or small tweak; build = a quick correction to a patch. Click for the version history.';
 const CHANGELOG = [
+  { v: '1.3.0.0.0', date: '2026-11-26', items: ['Scan without a printed mat (now the default): the app finds the table surface by itself from its grain, print or specks, follows it through the scan to place every frame, and learns what the bare surface looks like so it can tell the object from it.', 'Works in both Start live scan and Record scan video.', 'Real size: without a mat the size is a guess until you type one measurement of the real object.', 'The printed mat is still there under Surface: Printed mat, for the most exact results. Setups saved before this version open in mat mode.'] },
   { v: '1.2.1.0.0', date: '2026-11-26', items: ['Removed the Single photo and Photos or video buttons; scanning is now Start live scan or Record scan video.', 'Scan tips rewritten for live and video scanning.'] },
   { v: '1.2.0.0.0', date: '2026-11-26', items: ['Record scan video: opens the phone camera in video mode; the app looks through the video about 3 times a second and keeps the sharpest frame for every angle of the dome (works where the viewer blocks the live camera).', 'Clearer message when the live camera is blocked.'] },
   { v: '1.1.0.0.0', date: '2026-11-26', items: ['Live scan: the camera runs inside the app, tracks the mat in real time, grabs a frame by itself each time you reach a new angle and hold still, shows the covered angles on a dome, tells you where to move next, and builds the model when every angle is covered.', 'Camera renamed Single photo; photos and videos can still be added as before.'] },
@@ -1601,7 +1781,7 @@ const CHANGELOG = [
 const $ = id => document.getElementById(id);
 const tick = () => new Promise(r => setTimeout(r, 0));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const S = { photos: [], sel: -1, mesh: null, model: null, downloads: null, busy: false, nextId: 1, paper: 'a4', inner: 'white', ov: { markers: true, mask: true, model: true } };
+const S = { photos: [], sel: -1, mesh: null, model: null, downloads: null, busy: false, nextId: 1, paper: 'a4', inner: 'white', surface: 'free', freeK: 1, ov: { markers: true, mask: true, model: true } };
 
 // ===================== Scan mat =====================
 // Paper coordinates: millimetres from the mat centre, u to the right, v down the page. World: x = u, y = -v, z up.
@@ -1784,7 +1964,7 @@ const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? 
 // Each lens group (same camera, zoom and image shape) shares one focal length, in pixels per long image side.
 function solveCameras() {
   const groups = new Map();
-  for (const ph of S.photos) { if (ph.marks.length < 2) { ph.pose = null; continue; } const k = ph.group; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(ph); }
+  for (const ph of S.photos) { if (ph.free) continue; if (ph.marks.length < 2) { ph.pose = null; continue; } const k = ph.group; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(ph); }
   for (const [, list] of groups) {
     const L = ph => Math.max(ph.W, ph.H); let f0, exif = false;
     const fx = list.filter(p => p.f35).map(p => p.f35 / 43.27 * Math.hypot(p.W, p.H) / L(p));
@@ -1883,7 +2063,7 @@ function quickPose(marks, vw, vh, fArr) { // fast camera position for guidance a
   return { R, t, f, C, el: Math.atan2(C[2], Math.hypot(C[0], C[1])) * 180 / Math.PI, az: Math.atan2(C[1], C[0]) * 180 / Math.PI, rms: Math.sqrt(pose.cost / Wp.length) }; }
 function sharpness(src, sw, sh) { const w = 320, h = Math.round(320 * sh / sw), c = toCanvas(src, sw, sh, w, h), d = c.getContext('2d').getImageData(0, 0, w, h).data; let s = 0, n = 0;
   for (let y = 1; y < h - 1; y += 2) for (let x = 1; x < w - 1; x += 2) { const i = 4 * (y * w + x), g = d[i + 1], lap = 4 * g - d[i - 3] - d[i + 5] - d[i - 4 * w + 1] - d[i + 4 * w + 1]; s += lap * lap; n++; } return s / n; }
-async function addVideoFile(file, prog) {
+async function addVideoFile(file, prog) { if (S.surface === 'free') return addVideoFree(file, prog);
   const url = URL.createObjectURL(file), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
   try { await once(v, 'loadedmetadata'); try { await v.play(); v.pause(); } catch (e) {}
     const dur = v.duration; if (!isFinite(dur) || dur <= 0) throw new Error('video length unknown');
@@ -1898,6 +2078,35 @@ async function addVideoFile(file, prog) {
     for (let i = 0; i < pick.length; i++) { v.currentTime = pick[i].t; await once(v, 'seeked'); await addSource(v, sw, sh, (file.name || 'video') + ' @' + pick[i].t.toFixed(1) + 's', { src: 'video', group: grp }); prog && prog(i + 1, pick.length, 'Keeping'); await tick(); }
   } finally { URL.revokeObjectURL(url); } }
 
+// Without a mat: follow the table surface through the whole video, then keep the sharpest frame for each angle.
+const FBANDS = [{ lo: 12, hi: 45, n: 16 }, { lo: 45, hi: 70, n: 14 }, { lo: 70, hi: 91, n: 6 }];
+function freeSector(el, az) { for (let b = 0; b < FBANDS.length; b++) { const B = FBANDS[b]; if (el >= B.lo && el < B.hi) return b + ':' + (Math.floor((((az % 360) + 360) % 360) / (360 / B.n)) % B.n); } return null; }
+const FREE_FAIL = 'the surface under the object could not be followed. It needs some visible pattern, grain or print (a plain glossy top will not work): lay a newspaper or a patterned cloth under the object, light it evenly and move slowly.';
+async function addFreeSource(src, sw, sh, name, fr, fN, meta) {
+  const work = +$('work').value || 1024, sc = Math.min(1, work / Math.max(sw, sh)), W = Math.round(sw * sc), H = Math.round(sh * sc), L = Math.max(W, H);
+  const wc = toCanvas(src, sw, sh, W, H), bmp = await createImageBitmap(wc), ts = 200 / L, thumb = toCanvas(wc, W, H, Math.round(W * ts), Math.round(H * ts)).toDataURL('image/jpeg', 0.7);
+  const ph = { id: S.nextId++, name, src: meta.src, f35: 0, model: '', group: meta.group, W, H, bmp, thumb, used: true, marks: [], free: true, seg: null, f: fN * L, fNorm: fN, fFrom: 'surface',
+    pose: { R: fr.pose.R, t: fr.pose.t, rms: fr.rms * L / FREE.L, n: fr.n, ids: [] }, cam: fr.cam, dots: fr.dots.map(([x, y]) => [x * W + W / 2, y * W + H / 2]) };
+  S.photos.push(ph); return ph; }
+function freePick(frames) { const best = new Map();
+  for (const fr of frames) { const key = freeSector(fr.cam.el, fr.cam.az); if (!key) continue; const score = Math.min(fr.n, 120) * Math.sqrt((fr.extra && fr.extra.sharp) || 1) / (0.4 + fr.rms), o = best.get(key); if (!o || score > o.score) best.set(key, { fr, score }); }
+  return [...best.values()].map(o => o.fr).sort((a, b) => a.t - b.t); }
+async function addVideoFree(file, prog) {
+  if (S.photos.length) throw new Error('without a mat, one video makes one scan: press Clear first to start a new one');
+  const url = URL.createObjectURL(file), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+  try { await once(v, 'loadedmetadata'); try { await v.play(); v.pause(); } catch (e) {}
+    const dur = v.duration; if (!isFinite(dur) || dur <= 0) throw new Error('video length unknown');
+    const sw = v.videoWidth, sh = v.videoHeight, grp = 'video|' + file.name + '|' + sw + 'x' + sh, n = Math.round(clamp(dur * 5, 40, 320)), dt = dur / n, tr = freeTracker(sw, sh); let lastT = -1, flat = 0;
+    const feed = async tt => { v.currentTime = tt; await once(v, 'seeked'); const ex = {}, r = tr.push(v, tt, ex); if (r.ok) { ex.sharp = sharpness(v, sw, sh); lastT = tt; } else if (r.why === 'flat') flat++; return r; };
+    for (let i = 0; i < n; i++) { const tt = (i + 0.5) * dt; const r = await feed(tt);
+      if (!r.ok && r.why === 'lost' && lastT >= 0) { let t2 = lastT; while (t2 < tt - 1e-3) { t2 = Math.min(tt, t2 + dt / 4); await feed(t2); } } // moved too far between frames: go up to it in smaller steps
+      prog && prog(i + 1, n, 'Following the surface through'); if (i % 2) await tick(); }
+    const fin = tr.finish(); if (!fin || fin.frames.length < 8) throw new Error(FREE_FAIL);
+    const pick = freePick(fin.frames); if (pick.length < 6) throw new Error('too few usable angles were found. Walk all the way round the object, looking down at it from about 35° and again from higher up.');
+    S.freeInfo = { fN: fin.fN, res: fin.res, points: fin.points, tracked: fin.frames.length, sampled: tr.frames.length };
+    for (let i = 0; i < pick.length; i++) { v.currentTime = pick[i].t; await once(v, 'seeked'); await addFreeSource(v, sw, sh, (file.name || 'video') + ' @' + pick[i].t.toFixed(1) + 's', pick[i], fin.fN, { src: 'video', group: grp }); prog && prog(i + 1, pick.length, 'Keeping'); await tick(); }
+  } finally { URL.revokeObjectURL(url); } }
+
 async function addFiles(files) {
   files = [...files]; if (!files.length || S.busy) return; setBusy(true);
   const pr = $('loadProg'), msg = $('loadMsg'); pr.hidden = false; msg.hidden = false; let done = 0, fails = [];
@@ -1906,13 +2115,13 @@ async function addFiles(files) {
       msg.textContent = `Reading ${f.name || 'photo'}… (${done + 1} of ${files.length})`; await tick();
       try { if ((f.type || '').startsWith('video/')) await addVideoFile(f, (i, n, what) => { msg.textContent = `${what} frames of ${f.name || 'the video'}: ${i} of ${n}`; pr.firstChild.style.width = ((done + i / n) / files.length * 100) + '%'; });
         else await addImageFile(f); }
-      catch (e) { fails.push((f.name || 'file') + ': ' + e.message); }
+      catch (e) { console.error(e); fails.push(S.surface === 'free' ? e.message : (f.name || 'file') + ': ' + e.message); }
       done++; pr.firstChild.style.width = (done / files.length * 100) + '%'; renderShots(); await tick();
     }
     msg.textContent = 'Working out where each photo was taken from…'; await tick();
     solveCameras(); invalidateModel(false);
     const ok = S.photos.filter(p => p.pose).length;
-    msg.textContent = `${ok} of ${S.photos.length} photos are placed on the mat.` + (fails.length ? ' Could not read: ' + fails.join('; ') + (fails.some(x => /type/.test(x)) ? ' (on a computer, HEIC photos need converting to JPEG).' : '') : '');
+    msg.textContent = (S.surface === 'free' ? `${ok} frames kept, each placed on the surface.` : `${ok} of ${S.photos.length} photos are placed on the mat.`) + (fails.length ? (S.surface === 'free' ? ' Could not scan: ' : ' Could not read: ') + fails.join('; ') + (fails.some(x => /type/.test(x)) ? ' (on a computer, HEIC photos need converting to JPEG).' : '') : '');
   } finally { pr.hidden = true; setBusy(false); renderShots(); renderCover(); syncButtons(); if (S.sel < 0 && S.photos.length) selectShot(S.photos.length - 1); else drawInsp(); updateScene(); }
 }
 
@@ -1977,7 +2186,97 @@ async function objectColours(used, onProg) {
     for (let dr = -1; dr <= 1; dr++) for (let dg = -1; dg <= 1; dg++) for (let db = -1; db <= 1; db++) { const R = r + dr, G = g + dg, B = b + db; if (R >= 0 && G >= 0 && B >= 0 && R < HB && G < HB && B < HB) like[(R * HB + G) * HB + B] = 1; } }
   S.objHist = { key, like, tot }; return S.objHist;
 }
+// ----- Without a mat -----
+// The whole table is learned from the frames: each spot's usual colour (median) and how many frames agree with it. A spot counts as bare
+// table when most frames agree and its colour is one the table shows further out, away from the object. Spots under and right beside the
+// object never qualify, so pixels landing there count as object unless they look like table.
+function blurRGB(px, W, H, r) { const out = new Uint8Array(W * H * 3), tmp = new Float32Array(W * H), k = 1 / ((2 * r + 1) * (2 * r + 1)), cl = (v, n) => v < 0 ? 0 : v >= n ? n - 1 : v;
+  for (let ch = 0; ch < 3; ch++) {
+    for (let y = 0; y < H; y++) { const o = y * W; let s = 0; for (let d = -r; d <= r; d++) s += px[4 * (o + cl(d, W)) + ch]; for (let x = 0; x < W; x++) { tmp[o + x] = s; s += px[4 * (o + cl(x + r + 1, W)) + ch] - px[4 * (o + cl(x - r, W)) + ch]; } }
+    for (let x = 0; x < W; x++) { let s = 0; for (let d = -r; d <= r; d++) s += tmp[cl(d, H) * W + x]; for (let y = 0; y < H; y++) { out[3 * (y * W + x) + ch] = s * k; s += tmp[cl(y + r + 1, H) * W + x] - tmp[cl(y - r, H) * W + x]; } } }
+  return out; }
+function prepFree(ph, raw) {
+  const W = ph.W, H = ph.H, cv = toCanvas(ph.bmp, W, H, W, H), px = cv.getContext('2d').getImageData(0, 0, W, H).data;
+  const P = projMatrix(ph), Hi = inv3([P[0], P[1], P[3], P[4], P[5], P[7], P[8], P[9], P[11]]), wc = Hi[6] * W / 2 + Hi[7] * H / 2 + Hi[8];
+  const plane = new Float32Array(W * H * 2), cd = new Uint8Array(W * H);
+  for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) { const i = v * W + u, x = u + 0.5, y = v + 0.5, w = Hi[6] * x + Hi[7] * y + Hi[8]; if (w * wc <= 0) { cd[i] = 255; continue; }
+    const X = (Hi[0] * x + Hi[1] * y + Hi[2]) / w, Y = (Hi[3] * x + Hi[4] * y + Hi[5]) / w; plane[2 * i] = X; plane[2 * i + 1] = Y; cd[i] = Math.abs(X) < TABLE.R && Math.abs(Y) < TABLE.R ? 254 : 255; }
+  return { W, H, px, plane, cd, wf: null, ref: raw ? [200, 200, 200] : ph.ref || [200, 200, 200] }; }
+// Each spot keeps two colours, its darkest and its brightest (ink and paper on a newspaper, grain and wood on a table), so a pixel
+// matches the surface when it lies between them. That holds up when a frame is a pixel or two out of place on a busy pattern.
+const segDist = (q0, q1, q2, A, B, o) => { const a0 = A[o], a1 = A[o + 1], a2 = A[o + 2], d0 = B[o] - a0, d1 = B[o + 1] - a1, d2 = B[o + 2] - a2, dd = d0 * d0 + d1 * d1 + d2 * d2;
+  let t = dd < 1 ? 0 : ((q0 - a0) * d0 + (q1 - a1) * d1 + (q2 - a2) * d2) / dd; t = t < 0 ? 0 : t > 1 ? 1 : t; const e0 = q0 - a0 - t * d0, e1 = q1 - a1 - t * d1, e2 = q2 - a2 - t * d2; return Math.sqrt(e0 * e0 + e1 * e1 + e2 * e2); };
+async function tableFree(used, onProg) {
+  const key = 'free|' + $('tLum').value + '|' + used.map(p => p.id).join(','); if (S.table && S.table.key === key) return S.table;
+  const N = Math.round(2 * TABLE.R / TABLE.res), n2 = N * N, K = used.length, lo = new Uint8Array(n2 * K * 3), hi = new Uint8Array(n2 * K * 3), has = new Uint8Array(n2 * K);
+  const cmin = new Float32Array(n2), cmax = new Float32Array(n2), imin = new Int32Array(n2), imax = new Int32Array(n2), cn = new Uint16Array(n2);
+  for (let vi = 0; vi < K; vi++) { const d = prepFree(used[vi], true), { plane, cd } = d, bl = blurRGB(d.px, d.W, d.H, 1); cmin.fill(1e9); cmax.fill(-1); cn.fill(0);
+    for (let i = 0; i < d.W * d.H; i++) { if (cd[i] !== 254) continue; const c = Math.floor((plane[2 * i + 1] + TABLE.R) / TABLE.res) * N + Math.floor((plane[2 * i] + TABLE.R) / TABLE.res), l = bl[3 * i] + 2 * bl[3 * i + 1] + bl[3 * i + 2];
+      cn[c]++; if (l < cmin[c]) { cmin[c] = l; imin[c] = i; } if (l > cmax[c]) { cmax[c] = l; imax[c] = i; } }
+    for (let c = 0; c < n2; c++) { if (cn[c] < 3) continue; const o = (c * K + vi) * 3, a = 3 * imin[c], b = 3 * imax[c]; for (let ch = 0; ch < 3; ch++) { lo[o + ch] = bl[a + ch]; hi[o + ch] = bl[b + ch]; } has[c * K + vi] = 1; }
+    onProg && onProg(vi + 1, K); if (vi % 2) await tick(); }
+  const mL = new Uint8Array(n2 * 3), mH = new Uint8Array(n2 * 3), cnt = new Uint8Array(n2), spread = new Uint8Array(n2), sup = new Uint8Array(n2), tmp = [];
+  const medOf = (arr, c, ch, ks) => { tmp.length = 0; if (ks) for (const k of ks) tmp.push(arr[(c * K + k) * 3 + ch]); else for (let k = 0; k < K; k++) if (has[c * K + k]) tmp.push(arr[(c * K + k) * 3 + ch]); tmp.sort((a, b) => a - b); return tmp[tmp.length >> 1]; };
+  const medians = () => { for (let c = 0; c < n2; c++) { let n = 0; for (let k = 0; k < K; k++) n += has[c * K + k]; cnt[c] = n; if (n < 3) continue; for (let ch = 0; ch < 3; ch++) { mL[c * 3 + ch] = medOf(lo, c, ch); mH[c * 3 + ch] = medOf(hi, c, ch); } } };
+  medians();
+  // even out exposure and white balance between frames: each frame's typical ratio to the shared picture of the surface
+  const gain = used.map(() => [1, 1, 1]);
+  for (let round = 0; round < 2; round++) { for (let k = 0; k < K; k++) { const g = [1, 1, 1]; for (let ch = 0; ch < 3; ch++) { tmp.length = 0; for (let c = k % 3; c < n2; c += 3) if (has[c * K + k] && cnt[c] >= 4 && mH[c * 3 + ch] > 40) tmp.push(hi[(c * K + k) * 3 + ch] / mH[c * 3 + ch]); if (tmp.length > 150) g[ch] = clamp(median(tmp), 0.5, 2); }
+      for (let c = 0; c < n2; c++) if (has[c * K + k]) { const o = (c * K + k) * 3; for (let ch = 0; ch < 3; ch++) { lo[o + ch] = clamp(Math.round(lo[o + ch] / g[ch]), 0, 255); hi[o + ch] = clamp(Math.round(hi[o + ch] / g[ch]), 0, 255); } }
+      for (let ch = 0; ch < 3; ch++) gain[k][ch] *= g[ch]; }
+    medians(); }
+  used.forEach((p, k) => { p.ref = gain[k].map(g => 200 * g); p.seg = null; });
+  const dev = (c, k, A, B) => { const o = (c * K + k) * 3; return Math.max(segDist(lo[o], lo[o + 1], lo[o + 2], A, B, c * 3), segDist(hi[o], hi[o + 1], hi[o + 2], A, B, c * 3)); };
+  for (let c = 0; c < n2; c++) { const n = cnt[c]; if (n < 3) continue; tmp.length = 0; let ok = 0; for (let k = 0; k < K; k++) if (has[c * K + k]) { const d = dev(c, k, mL, mH); tmp.push(d); if (d <= 22) ok++; } tmp.sort((a, b) => a - b); spread[c] = Math.min(255, tmp[n >> 1]); sup[c] = Math.round(ok / n * 100); }
+  // the surface's own colours, taken from well away from the object (every shade between each spot's dark and bright colour)
+  const hist = new Float64Array(HB * HB * HB); let tot = 0; const cell = c => [((c % N) + 0.5) * TABLE.res - TABLE.R, (Math.floor(c / N) + 0.5) * TABLE.res - TABLE.R];
+  for (const far of [200, 0]) { for (let c = 0; c < n2; c++) { if (cnt[c] < Math.max(4, K * 0.25) || sup[c] < (far ? 75 : 88)) continue; const [x, y] = cell(c); if (Math.hypot(x, y) < far) continue;
+      for (let t = 0; t <= 4; t++) { const u = t / 4; hist[hbin(mL[c * 3] + (mH[c * 3] - mL[c * 3]) * u | 0, mL[c * 3 + 1] + (mH[c * 3 + 1] - mL[c * 3 + 1]) * u | 0, mL[c * 3 + 2] + (mH[c * 3 + 2] - mL[c * 3 + 2]) * u | 0)]++; } tot++; } if (tot >= 150) break; }
+  const like = new Uint8Array(HB * HB * HB), lim = Math.max(2, tot * 0.002);
+  for (let r = 0; r < HB; r++) for (let g = 0; g < HB; g++) for (let b = 0; b < HB; b++) { if (hist[(r * HB + g) * HB + b] < lim) continue;
+    for (let dr = -1; dr <= 1; dr++) for (let dg = -1; dg <= 1; dg++) for (let db = -1; db <= 1; db++) { const R = r + dr, G = g + dg, B = b + db; if (R >= 0 && G >= 0 && B >= 0 && R < HB && G < HB && B < HB) like[(R * HB + G) * HB + B] = 1; } }
+  // a colour is "surface-like" if it is one of those, or a shadowed (darker) version of one
+  const plaus = new Uint8Array(HB * HB * HB), maxK = 1 / Math.max(0.2, 1 - +$('tLum').value / 100);
+  for (let r = 0; r < HB; r++) for (let g = 0; g < HB; g++) for (let b = 0; b < HB; b++) { for (let k = 1; k <= maxK + 1e-9; k += 0.1) { if (like[hbin(Math.min(255, (r * 16 + 8) * k) | 0, Math.min(255, (g * 16 + 8) * k) | 0, Math.min(255, (b * 16 + 8) * k) | 0)]) { plaus[(r * HB + g) * HB + b] = 1; break; } } }
+  const conf = new Uint8Array(n2), pl = (A, o) => plaus[hbin(A[o], A[o + 1], A[o + 2])];
+  for (let c = 0; c < n2; c++) { const n = cnt[c]; if (n < 3) continue;
+    if (sup[c] >= 60 && pl(mL, c * 3) && pl(mH, c * 3)) { conf[c] = 1; continue; }
+    // hidden by the object in many frames: use only the frames that show surface-like colours, if enough of them agree
+    const ks = []; for (let k = 0; k < K; k++) if (has[c * K + k] && pl(lo, (c * K + k) * 3) && pl(hi, (c * K + k) * 3)) ks.push(k);
+    if (ks.length < Math.max(3, n * 0.2)) continue; const a = [0, 1, 2].map(ch => medOf(lo, c, ch, ks)), b = [0, 1, 2].map(ch => medOf(hi, c, ch, ks)), ds = ks.map(k => dev(0, k + c * K, a, b)).sort((x, y) => x - y);
+    if (ds[ds.length >> 1] > 14) continue; for (let ch = 0; ch < 3; ch++) { mL[c * 3 + ch] = a[ch]; mH[c * 3 + ch] = b[ch]; } spread[c] = ds[ds.length >> 1]; conf[c] = 2; }
+  // widen each spot's range by its neighbours' (bare surface only), to allow for frames a pixel or two out of place
+  const eL = new Uint8Array(n2 * 3), eH = new Uint8Array(n2 * 3), lum = (A, o) => A[o] + 2 * A[o + 1] + A[o + 2];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = y * N + x; if (!conf[c]) continue; let a = c, b = c;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue; const q = yy * N + xx; if (!conf[q]) continue; if (lum(mL, q * 3) < lum(mL, a * 3)) a = q; if (lum(mH, q * 3) > lum(mH, b * 3)) b = q; }
+    for (let ch = 0; ch < 3; ch++) { eL[c * 3 + ch] = mL[a * 3 + ch]; eH[c * 3 + ch] = mH[b * 3 + ch]; } }
+  S.table = { key, N, cnt, eL, eH, spread, conf, plaus, free: true }; S.objHist = null; return S.table;
+}
+function padLabels(lab, W, H, pad) { if (pad <= 0) return; const fg = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) fg[i] = lab[i] === 2 ? 1 : 0; const tmp = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) { let cnt = 0; const row = y * W; for (let x = -pad; x < W; x++) { if (x + pad < W) cnt += fg[row + x + pad]; if (x - pad - 1 >= 0) cnt -= fg[row + x - pad - 1]; if (x >= 0) tmp[row + x] = cnt > 0 ? 1 : 0; } }
+  for (let x = 0; x < W; x++) { let cnt = 0; for (let y = -pad; y < H; y++) { if (y + pad < H) cnt += tmp[(y + pad) * W + x]; if (y - pad - 1 >= 0) cnt -= tmp[(y - pad - 1) * W + x]; if (y >= 0 && cnt > 0 && lab[y * W + x] === 1) lab[y * W + x] = 0; } } }
+function segmentFree(ph, noGuard) { const T = S.table; if (!T || !T.free) return new Uint8Array(ph.W * ph.H);
+  const key = ['free', T.key, $('tChroma').value, $('pad').value, S.objHist ? S.objHist.key : 'x'].join('|'); if (!noGuard && ph.seg && ph.seg.key === key) return ph.seg.labels;
+  const d = prepFree(ph), { W, H, px, plane, cd, ref } = d, bl = blurRGB(px, W, H, 1), tC = +$('tChroma').value / 100, OL = !noGuard && S.objHist ? S.objHist.like : null, lab = new Uint8Array(W * H); let tableUsed = 0, tableSkipped = 0;
+  const g0 = 200 / ref[0], g1 = 200 / ref[1], g2 = 200 / ref[2];
+  for (let i = 0; i < W * H; i++) { if (cd[i] !== 254) continue; const cc = Math.floor((plane[2 * i + 1] + TABLE.R) / TABLE.res) * T.N + Math.floor((plane[2 * i] + TABLE.R) / TABLE.res); if (T.cnt[cc] < 2) continue;
+    const q0 = Math.min(255, bl[3 * i] * g0), q1 = Math.min(255, bl[3 * i + 1] * g1), q2 = Math.min(255, bl[3 * i + 2] * g2), hb = hbin(q0 | 0, q1 | 0, q2 | 0);
+    if (!T.conf[cc]) { if (!T.plaus[hb]) lab[i] = 2; continue; }
+    const dd = segDist(q0, q1, q2, T.eL, T.eH, cc * 3);
+    if (dd <= 1.3 * (10 + tC * 120) + 1.5 * T.spread[cc]) { if (OL && OL[hb]) { tableSkipped++; continue; } lab[i] = 1; tableUsed++; } else lab[i] = 2; }
+  if (noGuard) return lab;
+  padLabels(lab, W, H, +$('pad').value | 0); ph.seg = { key, labels: lab, tableUsed, tableSkipped }; return lab; }
+// Colours of solid object areas (not table, well inside a patch): table of the same colour is then not trusted to carve.
+async function objectFree(used, onProg) { const key = S.table.key + '|' + $('tChroma').value; if (S.objHist && S.objHist.key === key) return S.objHist;
+  S.objHist = null; const h = new Float64Array(HB * HB * HB); let tot = 0;
+  for (let vi = 0; vi < used.length; vi++) { const ph = used[vi], lab = segmentFree(ph, true), W = ph.W, H = ph.H, px = toCanvas(ph.bmp, W, H, W, H).getContext('2d').getImageData(0, 0, W, H).data, g = ph.ref || [200, 200, 200], r = 4;
+    for (let y = r; y < H - r; y += 2) for (let x = r; x < W - r; x += 2) { const i = y * W + x; if (lab[i] !== 2 || lab[i - r] !== 2 || lab[i + r] !== 2 || lab[i - r * W] !== 2 || lab[i + r * W] !== 2) continue;
+      h[hbin(Math.min(255, px[4 * i] * 200 / g[0]) | 0, Math.min(255, px[4 * i + 1] * 200 / g[1]) | 0, Math.min(255, px[4 * i + 2] * 200 / g[2]) | 0)]++; tot++; }
+    onProg && onProg(vi + 1, used.length); if (vi % 2) await tick(); }
+  const like = new Uint8Array(HB * HB * HB), lim = Math.max(20, tot * 0.01); for (let b = 0; b < like.length; b++) if (h[b] >= lim) like[b] = 1;
+  S.objHist = { key, like, tot }; return S.objHist; }
 function segment(ph, matOnly) {
+  if (ph.free) return segmentFree(ph);
   const key = segKey(matOnly); if (!matOnly && ph.seg && ph.seg.key === key) return ph.seg.labels;
   const d = prep(ph), { W, H, px, plane, cd, wf, ref } = d; if (matOnly) { ph._last = d; ph._lastCd = cd; }
   const white = (i, ch) => Math.max(20, wf[ch][0] * plane[2 * i] / 100 + wf[ch][1] * plane[2 * i + 1] / 100 + wf[ch][2]);
@@ -2008,46 +2307,59 @@ function segment(ph, matOnly) {
 }
 
 // ===================== Carving and meshing =====================
-function settingsNow() { return { paper: S.paper, inner: S.inner, scaleBar: +$('scaleBar').value || 100, detail: +$('detail').value, work: +$('work').value, boxD: +$('boxD').value, boxH: +$('boxH').value,
+function settingsNow() { return { surface: S.surface, paper: S.paper, inner: S.inner, scaleBar: +$('scaleBar').value || 100, detail: +$('detail').value, work: +$('work').value, boxD: +$('boxD').value, boxH: +$('boxH').value,
   useTable: $('useTable').checked, tLum: +$('tLum').value, tChroma: +$('tChroma').value, votes: +$('votes').value, pad: +$('pad').value, smooth: +$('smooth').value, thin: $('thin').checked, fname: $('fname').value }; }
 async function buildModel() {
   if (S.busy) return; const used = S.photos.filter(p => p.used && p.pose);
   if (used.length < 6) { $('buildMsg').textContent = 'Needs at least 6 placed photos (12 or more for a good result).'; return; }
   setBusy(true, 'Splitting photos into object and mat…'); const pr = $('buildProg'); pr.hidden = false; const bar = pr.firstChild, t0 = performance.now();
   try {
-    const st = settingsNow(), k = clamp(st.scaleBar, 50, 200) / 100;
-    if ($('useTable').checked) { busyText('Learning the table round the mat…'); await tableModel(used, (i, n) => { bar.style.width = i / n * 8 + '%'; });
+    const st = settingsNow(), isFree = S.photos.some(p => p.used && p.pose && p.free), k = isFree ? 1 : clamp(st.scaleBar, 50, 200) / 100;
+    const free = used.some(p => p.free); if (free && !used.every(p => p.free)) throw new Error('these frames mix mat and no-mat scans: press Clear and scan again.');
+    if (free) { busyText('Learning the surface under the object…'); await tableFree(used, (i, n) => { bar.style.width = i / n * 8 + '%'; });
+      busyText('Learning the object\'s colours…'); await objectFree(used, (i, n) => { bar.style.width = 8 + i / n * 8 + '%'; }); }
+    else if ($('useTable').checked) { busyText('Learning the table round the mat…'); await tableModel(used, (i, n) => { bar.style.width = i / n * 8 + '%'; });
       busyText('Learning the object\'s colours…'); await objectColours(used, (i, n) => { bar.style.width = 8 + i / n * 8 + '%'; }); }
     busyText('Splitting photos into object and background…');
     for (let i = 0; i < used.length; i++) { segment(used[i]); bar.style.width = 16 + (i + 1) / used.length * 19 + '%'; if (i % 2) await tick(); }
     busyText('Carving…');
-    const Rg = Math.min(62, clamp(st.boxD, 10, 124) / 2 / k), Hg = clamp(st.boxH, 5, 260) / k, N = clamp(st.detail | 0, 32, 320), vs = 2 * Rg / N, nx = N, ny = N, nz = Math.max(4, Math.ceil(Hg / vs));
-    const views = used.map(p => ({ P: projMatrix(p), L: p.seg.labels, W: p.W, H: p.H })), votes = clamp(st.votes | 0, 1, 20), minSeen = Math.min(2, views.length);
-    const keep = new Uint8Array(nx * ny * nz), bg = new Uint8Array(nz), fg = new Uint8Array(nz);
-    for (let iy = 0; iy < ny; iy++) { const y = -Rg + (iy + 0.5) * vs;
-      for (let ix = 0; ix < nx; ix++) { const x = -Rg + (ix + 0.5) * vs; if (x * x + y * y > Rg * Rg) continue; bg.fill(0); fg.fill(0);
-        for (const V of views) { const P = V.P, L = V.L, W = V.W, H = V.H, z0 = 0.5 * vs;
-          let h0 = P[0] * x + P[1] * y + P[2] * z0 + P[3], h1 = P[4] * x + P[5] * y + P[6] * z0 + P[7], h2 = P[8] * x + P[9] * y + P[10] * z0 + P[11];
-          const d0 = P[2] * vs, d1 = P[6] * vs, d2 = P[10] * vs;
-          for (let iz = 0; iz < nz; iz++, h0 += d0, h1 += d1, h2 += d2) { if (h2 <= 1e-6) continue; const u = h0 / h2, v = h1 / h2;
-            if (u < 0 || v < 0 || u >= W || v >= H) continue; const l = L[(v | 0) * W + (u | 0)]; if (l === 1) bg[iz]++; else if (l === 2) fg[iz]++; } }
-        const base = ix + nx * iy, sl = nx * ny; for (let iz = 0; iz < nz; iz++) if (bg[iz] < votes && fg[iz] >= minSeen) keep[base + sl * iz] = 1; }
-      bar.style.width = 35 + (iy + 1) / ny * 42 + '%'; if (iy % 3 === 0) await tick(); }
+    const views = used.map(p => ({ P: projMatrix(p), L: p.seg.labels, W: p.W, H: p.H })), votes = clamp(st.votes | 0, 1, 20), minSeen = Math.min(2, views.length), N = clamp(st.detail | 0, 32, 320);
+    let box = { Rg: Math.min(62, clamp(st.boxD, 10, 124) / 2 / k), Hg: clamp(st.boxH, 5, 260) / k, ox: 0, oy: 0 }, touch = false;
+    if (free) { // find the object first with a coarse block, then carve finely just round it
+      const c0 = await carve(views, votes, minSeen, { Rg: 180, Hg: 360, ox: 0, oy: 0 }, 60, f => { bar.style.width = 35 + f * 8 + '%'; }), g0 = c0.G; if (!largestPart(c0.keep, g0)) throw new Error('no object was found on the surface. Check the photo check below: the object should be red and the surface blue.');
+      let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, z1 = 0; for (let z = 0; z < g0.nz; z++) for (let y = 0; y < g0.ny; y++) for (let x = 0; x < g0.nx; x++) if (c0.keep[gi(g0, x, y, z)]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z1 = Math.max(z1, z); }
+      const cx = -g0.Rg + (x0 + x1 + 1) / 2 * g0.vs, cy = -g0.Rg + (y0 + y1 + 1) / 2 * g0.vs, hx = (x1 - x0 + 1) / 2 * g0.vs, hy = (y1 - y0 + 1) / 2 * g0.vs;
+      touch = Math.hypot(Math.abs(cx) + hx, Math.abs(cy) + hy) > g0.Rg * 0.97 || z1 >= g0.nz - 1;
+      box = { Rg: Math.hypot(hx, hy) + 1.5 * g0.vs, Hg: (z1 + 2.5) * g0.vs, ox: cx, oy: cy }; }
+    const Nf = Math.max(24, Math.min(N, Math.ceil(2 * box.Rg / Math.cbrt(4 * box.Rg * box.Rg * box.Hg / 5e6)))); // never more than about 5 million cubes
+    const { keep, G } = await carve(views, votes, minSeen, box, Nf, f => { bar.style.width = (free ? 43 : 35) + f * (free ? 34 : 42) + '%'; }); G.touch = touch; const vs = G.vs;
     busyText('Cleaning up and meshing…'); await tick();
-    const G = { nx, ny, nz, vs, Rg };
     if (st.thin) openGrid(keep, G);
     const kept = largestPart(keep, G); fillVoids(keep, G);
-    if (!kept) throw new Error('nothing was left after carving. Check the photo check below: the object should be red and the mat blue.');
+    if (!kept) throw new Error('nothing was left after carving. Check the photo check below: the object should be red and the ' + (free ? 'surface' : 'mat') + ' blue.');
     bar.style.width = '82%'; await tick();
     const mesh = meshGrid(keep, G, st.smooth > 0); bar.style.width = '90%'; await tick();
     if (st.smooth > 0) taubin(mesh, st.smooth, vs);
-    for (let i = 0; i < mesh.pos.length; i++) mesh.pos[i] *= k;
-    S.model = { mesh, G, k, st, used: used.length, secs: (performance.now() - t0) / 1000 };
+    const kOut = free ? S.freeK : k; for (let i = 0; i < mesh.pos.length; i++) mesh.pos[i] *= kOut;
+    S.model = { mesh, G, k: kOut, st, used: used.length, secs: (performance.now() - t0) / 1000, free, sized: free && S.freeSized };
     bar.style.width = '100%'; showModel(); report(); drawInsp();
-    $('buildMsg').textContent = `Built from ${used.length} photos in ${S.model.secs.toFixed(1)} s.`;
+    if (free && S.freeSized) applyRealSize(true);
+    $('buildMsg').textContent = `Built from ${used.length} ${free ? 'frames' : 'photos'} in ${S.model.secs.toFixed(1)} s.`;
   } catch (e) { console.error(e); $('buildMsg').textContent = 'Could not build: ' + e.message; }
   finally { pr.hidden = true; setBusy(false); syncButtons(); }
 }
+async function carve(views, votes, minSeen, box, N, onProg) {
+  const { Rg, Hg, ox, oy } = box, vs = 2 * Rg / N, nx = N, ny = N, nz = Math.max(4, Math.ceil(Hg / vs)), keep = new Uint8Array(nx * ny * nz), bg = new Uint8Array(nz), fg = new Uint8Array(nz);
+  for (let iy = 0; iy < ny; iy++) { const yr = -Rg + (iy + 0.5) * vs, y = oy + yr;
+    for (let ix = 0; ix < nx; ix++) { const xr = -Rg + (ix + 0.5) * vs, x = ox + xr; if (xr * xr + yr * yr > Rg * Rg) continue; bg.fill(0); fg.fill(0);
+      for (const V of views) { const P = V.P, L = V.L, W = V.W, H = V.H, z0 = 0.5 * vs;
+        let h0 = P[0] * x + P[1] * y + P[2] * z0 + P[3], h1 = P[4] * x + P[5] * y + P[6] * z0 + P[7], h2 = P[8] * x + P[9] * y + P[10] * z0 + P[11];
+        const d0 = P[2] * vs, d1 = P[6] * vs, d2 = P[10] * vs;
+        for (let iz = 0; iz < nz; iz++, h0 += d0, h1 += d1, h2 += d2) { if (h2 <= 1e-6) continue; const u = h0 / h2, v = h1 / h2;
+          if (u < 0 || v < 0 || u >= W || v >= H) continue; const l = L[(v | 0) * W + (u | 0)]; if (l === 1) bg[iz]++; else if (l === 2) fg[iz]++; } }
+      const base = ix + nx * iy, sl = nx * ny; for (let iz = 0; iz < nz; iz++) if (bg[iz] < votes && fg[iz] >= minSeen) keep[base + sl * iz] = 1; }
+    onProg && onProg((iy + 1) / ny); if (iy % 3 === 0) await tick(); }
+  return { keep, G: { nx, ny, nz, vs, Rg, ox, oy } }; }
 const gi = (G, x, y, z) => x + G.nx * (y + G.ny * z);
 function openGrid(g, G) { // erode then dilate (6-neighbour) to remove one-voxel skins such as shadow skirts; the mat counts as solid below z = 0
   const { nx, ny, nz } = G, er = new Uint8Array(g.length);
@@ -2133,8 +2445,8 @@ function resetView() { const r = S.model ? Math.max(60, ...S.model.mesh && meshS
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam3.aspect = w / h; cam3.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
 (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, cam3); })();
-function updateScene() { camGroup.clear(); const sel = S.photos[S.sel];
-  for (const p of S.photos) { if (!p.pose) continue; const { R } = p.pose, C = p.cam.C, s = 14, hw = s * p.W / 2 / p.f, hh = s * p.H / 2 / p.f;
+function updateScene() { camGroup.clear(); const sel = S.photos[S.sel], fm = S.model && S.model.free ? S.model : null, kk = fm ? fm.k : 1, o3 = fm ? [fm.G.ox, fm.G.oy] : [0, 0];
+  for (const p of S.photos) { if (!p.pose) continue; const { R } = p.pose, C = [(p.cam.C[0] - o3[0]) * kk, (p.cam.C[1] - o3[1]) * kk, p.cam.C[2] * kk], s = 14 * (p.free ? Math.max(1, kk * 1.6) : 1), hw = s * p.W / 2 / p.f, hh = s * p.H / 2 / p.f;
     const toW = (x, y, z) => new THREE.Vector3(C[0] + R[0] * x + R[3] * y + R[6] * z, C[1] + R[1] * x + R[4] * y + R[7] * z, C[2] + R[2] * x + R[5] * y + R[8] * z);
     const o = toW(0, 0, 0), q = [toW(-hw, -hh, s), toW(hw, -hh, s), toW(hw, hh, s), toW(-hw, hh, s)], pts = [];
     for (let i = 0; i < 4; i++) pts.push(o, q[i], q[i], q[(i + 1) % 4]);
@@ -2146,14 +2458,14 @@ function showModel() { modelGroup.clear(); if (!S.model) return; const m = S.mod
   modelGroup.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xd9701c, roughness: 0.62, metalness: 0.05 })));
   updateScene(); resetView(); }
 const seg3 = (id, grp) => $(id).onclick = () => { const on = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', String(on)); grp.visible = on; };
-seg3('vModel', modelGroup); seg3('vCams', camGroup); seg3('vMat', matGroup); $('vReset').onclick = resetView;
+seg3('vModel', modelGroup); seg3('vCams', camGroup); seg3('vMat', matGroup); { const f = $('vMat').onclick; $('vMat').onclick = () => { f(); if (S.surface !== 'mat') matGroup.visible = false; }; } $('vReset').onclick = resetView;
 
 // ===================== Photo strip, coverage, inspector =====================
 function renderShots() { const box = $('shots'); box.replaceChildren();
   S.photos.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'shot'; b.setAttribute('aria-pressed', String(i === S.sel));
     const im = document.createElement('img'); im.src = p.thumb; im.alt = ''; const st = document.createElement('span');
     const ok = !!p.pose; st.className = 'st' + (!p.used ? ' warn' : ok ? '' : ' bad'); st.textContent = !p.used ? 'left out' : ok ? `${p.pose.n} ✓` : `${p.marks.length} ✗`;
-    b.title = `${p.name}: ${p.marks.length} markers` + (ok ? `, camera ${p.cam.el.toFixed(0)}° up, ${p.pose.rms.toFixed(2)} px fit` : ', not placed (needs 2 or more markers)');
+    b.title = `${p.name}: ` + (p.free ? `${p.pose.n} surface points` : `${p.marks.length} markers`) + (ok ? `, camera ${p.cam.el.toFixed(0)}° up, ${p.pose.rms.toFixed(2)} px fit` : ', not placed (needs 2 or more markers)');
     b.append(im, st); b.onclick = () => selectShot(i); box.append(b); });
   const n = S.photos.length, ok = S.photos.filter(p => p.pose && p.used).length; $('shotCount').textContent = n ? `${ok} usable of ${n}` : ''; }
 function selectShot(i) { S.sel = i; renderShots(); drawInsp(); updateScene(); const p = S.photos[i]; $('dropShot').disabled = !p; $('dropShot').textContent = p && !p.used ? 'Use this photo' : 'Leave this photo out'; }
@@ -2171,20 +2483,23 @@ function renderCover() { const svg = $('cover'), tips = $('coverTips'), ok = S.p
   if (gap > 50 && ok.length) li.push(`Biggest gap round the object: ${gap.toFixed(0)}°. Fill it in.`);
   if (low < 8) li.push('More from low down (about 35°).'); if (mid < 8) li.push('More at about 60°.'); if (top < 2) li.push('Two or three from almost straight above.');
   const bad = S.photos.filter(p => !p.pose).length; if (bad) li.push(`${bad} could not be placed: keep more markers in view.`);
+  if (S.surface === 'free') { for (let i = li.length - 1; i > 0; i--) if (/^Add about|could not be placed/.test(li[i])) li.splice(i, 1); li[0] = li[0].replace('placed photo', 'frame'); }
   tips.replaceChildren(...li.map(t => { const x = document.createElement('li'); x.textContent = t; return x; })); }
 function drawInsp() { const cv = $('insp'), p = S.photos[S.sel], ctx = cv.getContext('2d');
   if (!p) { cv.width = 800; cv.height = 300; ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--muted'); ctx.font = '16px system-ui'; ctx.fillText('No photo picked yet.', 20, 40); $('inspName').textContent = ''; return; }
   cv.width = p.W; cv.height = p.H; ctx.drawImage(p.bmp, 0, 0);
-  $('inspName').textContent = `${p.name} · ${p.marks.length} markers` + (p.pose ? ` · ${p.cam.el.toFixed(0)}° up · ${p.pose.rms.toFixed(2)} px · lens ${(p.fNorm * 36).toFixed(0)} mm eq. (${p.fFrom})` : ' · not placed');
+  $('inspName').textContent = `${p.name} · ` + (p.free ? `${p.pose ? p.pose.n : 0} surface points` : `${p.marks.length} markers`) + (p.pose ? ` · ${p.cam.el.toFixed(0)}° up · ${p.pose.rms.toFixed(2)} px · lens ${(p.fNorm * 36).toFixed(0)} mm eq. (${p.fFrom})` : ' · not placed');
   if (S.ov.mask && p.pose) { const lab = segment(p), id = ctx.getImageData(0, 0, p.W, p.H), d = id.data;
     for (let i = 0; i < lab.length; i++) { const l = lab[i]; if (!l) continue; const [r, g, b] = l === 1 ? [59, 130, 246] : [239, 68, 68]; d[4 * i] = d[4 * i] * 0.55 + r * 0.45; d[4 * i + 1] = d[4 * i + 1] * 0.55 + g * 0.45; d[4 * i + 2] = d[4 * i + 2] * 0.55 + b * 0.45; }
     ctx.putImageData(id, 0, 0); }
   if (S.ov.model && S.model && p.pose) { const P = projMatrix(p), m = S.model.mesh, k = S.model.k, off = document.createElement('canvas'); off.width = p.W; off.height = p.H; const o = off.getContext('2d');
     o.fillStyle = '#f59e0b'; o.beginPath(); const q = new Float32Array(m.pos.length / 3 * 2);
-    for (let i = 0; i < m.pos.length / 3; i++) { const x = m.pos[3 * i] / k, y = m.pos[3 * i + 1] / k, z = m.pos[3 * i + 2] / k, w = P[8] * x + P[9] * y + P[10] * z + P[11];
+    const ox = S.model.G.ox || 0, oy = S.model.G.oy || 0;
+    for (let i = 0; i < m.pos.length / 3; i++) { const x = m.pos[3 * i] / k + ox, y = m.pos[3 * i + 1] / k + oy, z = m.pos[3 * i + 2] / k, w = P[8] * x + P[9] * y + P[10] * z + P[11];
       q[2 * i] = (P[0] * x + P[1] * y + P[2] * z + P[3]) / w; q[2 * i + 1] = (P[4] * x + P[5] * y + P[6] * z + P[7]) / w; }
     for (let t = 0; t < m.idx.length; t += 3) { const a = m.idx[t] * 2, b = m.idx[t + 1] * 2, c = m.idx[t + 2] * 2; o.moveTo(q[a], q[a + 1]); o.lineTo(q[b], q[b + 1]); o.lineTo(q[c], q[c + 1]); o.closePath(); }
     o.fill(); ctx.globalAlpha = 0.4; ctx.drawImage(off, 0, 0); ctx.globalAlpha = 1; }
+  if (S.ov.markers && p.free && p.dots) { ctx.fillStyle = '#22c55e'; const r = Math.max(2, p.W / 380); for (const d of p.dots) { ctx.beginPath(); ctx.arc(d[0], d[1], r, 0, 7); ctx.fill(); } }
   if (S.ov.markers) { ctx.lineWidth = Math.max(2, p.W / 500); ctx.font = `${Math.round(p.W / 50)}px system-ui`;
     for (const m of p.marks) { const used = p.pose && p.pose.ids.includes(m.id); ctx.strokeStyle = used ? '#22c55e' : '#ef4444'; ctx.beginPath(); m.c.forEach((c, i) => i ? ctx.lineTo(c[0], c[1]) : ctx.moveTo(c[0], c[1])); ctx.closePath(); ctx.stroke();
       ctx.fillStyle = used ? '#22c55e' : '#ef4444'; ctx.fillText(String(m.id), m.c[0][0] + 3, m.c[0][1] - 4); } } }
@@ -2195,18 +2510,28 @@ $('dropShot').onclick = () => { const p = S.photos[S.sel]; if (!p) return; p.use
 function report() { const box = $('stats'), ch = $('checks'); if (!S.model) return; const m = S.model, s = meshStats(m.mesh), used = S.photos.filter(p => p.used && p.pose);
   const rms = median(used.map(p => p.pose.rms * 1024 / Math.max(p.W, p.H)));
   const stat = (k, v) => { const d = document.createElement('div'); d.className = 'stat'; const a = document.createElement('div'); a.className = 'k'; a.textContent = k; const b = document.createElement('div'); b.className = 'v'; b.textContent = v; d.append(a, b); return d; };
-  box.replaceChildren(stat('Size (W × D × H)', s.size.map(x => x.toFixed(1)).join(' × ') + ' mm'), stat('Volume', (s.vol / 1000).toFixed(1) + ' cm³'), stat('Triangles', s.tris.toLocaleString()),
-    stat('Voxel size', (m.G.vs * m.k).toFixed(2) + ' mm'), stat('Photos used', String(m.used)), stat('Marker fit', rms.toFixed(2) + ' px'));
+  const guess = m.free && !m.sized;
+  box.replaceChildren(stat(guess ? 'Size (W × D × H), a guess' : 'Size (W × D × H)', s.size.map(x => x.toFixed(1)).join(' × ') + ' mm'), stat('Volume', (s.vol / 1000).toFixed(1) + ' cm³'), stat('Triangles', s.tris.toLocaleString()),
+    stat('Voxel size', (m.G.vs * m.k).toFixed(2) + ' mm'), stat(m.free ? 'Frames used' : 'Photos used', String(m.used)), stat(m.free ? 'Surface fit' : 'Marker fit', rms.toFixed(2) + ' px'));
+  $('sizeRow').hidden = !m.free;
   const li = [], add = (cls, t) => li.push([cls, t]);
+  if (m.free) add(m.sized ? 'ok' : 'bad', m.sized ? 'Size set from your measurement.' : 'The size is only a guess: without a mat the app cannot know how big the object is. Measure one side of the real object and type it in under Real size.');
   add(s.open === 0 && s.nonMan === 0 ? 'ok' : 'warn', s.open === 0 && s.nonMan === 0 ? 'Closed, printable mesh (no holes or loose edges).' : `Mesh has ${s.open} open and ${s.nonMan} shared edges: your slicer will repair this.`);
-  add(rms < 1 ? 'ok' : rms < 2 ? 'warn' : 'bad', rms < 1 ? 'Cameras line up well with the mat.' : 'Cameras line up loosely: blurry photos or a curled mat. Expect a softer shape.');
-  add(m.used >= 20 ? 'ok' : 'warn', m.used >= 20 ? `${m.used} photos is a good number.` : `Only ${m.used} photos: add more round the object for a tighter shape.`);
-  if (s.size[0] * 1.02 >= m.G.Rg * 2 * m.k || s.size[1] * 1.02 >= m.G.Rg * 2 * m.k) add('warn', 'The model touches the side of the carving space: raise "Object fits in Ø" if the object is that wide, or add photos.');
-  if (s.size[2] >= m.G.nz * m.G.vs * m.k * 0.98) add('warn', 'The model reaches the top of the carving space: raise "Taller than", or add photos from above.');
-  if ($('useTable').checked) { let u = 0, k = 0; for (const p of used) if (p.seg) { u += p.seg.tableUsed || 0; k += p.seg.tableSkipped || 0; }
+  add(rms < (m.free ? 1.6 : 1) ? 'ok' : rms < (m.free ? 3 : 2) ? 'warn' : 'bad', m.free ? (rms < 1.6 ? 'Cameras line up well with the surface.' : 'Cameras line up loosely with the surface: blurry frames or too little pattern on it. Expect a softer shape.') : rms < 1 ? 'Cameras line up well with the mat.' : 'Cameras line up loosely: blurry photos or a curled mat. Expect a softer shape.');
+  add(m.used >= 20 ? 'ok' : 'warn', m.free ? (m.used >= 20 ? `${m.used} angles is a good number.` : `Only ${m.used} angles were usable: scan again, going all the way round at two heights.`) : m.used >= 20 ? `${m.used} photos is a good number.` : `Only ${m.used} photos: add more round the object for a tighter shape.`);
+  if (m.free) { if (m.G.touch) add('warn', 'The shape reaches the edge of the scanned space: something else on the surface may have been picked up, or the object fills too much of the picture. Clear the surface round the object and step back a little.'); }
+  else if (s.size[0] * 1.02 >= m.G.Rg * 2 * m.k || s.size[1] * 1.02 >= m.G.Rg * 2 * m.k) add('warn', 'The model touches the side of the carving space: raise "Object fits in Ø" if the object is that wide, or add photos.');
+  if (!m.free && s.size[2] >= m.G.nz * m.G.vs * m.k * 0.98) add('warn', 'The model reaches the top of the carving space: raise "Taller than", or add photos from above.');
+  if (m.free) { let u = 0, k = 0; for (const p of used) if (p.seg) { u += p.seg.tableUsed || 0; k += p.seg.tableSkipped || 0; }
+    if (u + k > 0 && k / (u + k) > 0.25) add('warn', `The surface has colours like the object in ${Math.round(k / (u + k) * 100)} % of places, so the shape is fuller than it should be. Put the object on a surface that contrasts with it.`); }
+  else if ($('useTable').checked) { let u = 0, k = 0; for (const p of used) if (p.seg) { u += p.seg.tableUsed || 0; k += p.seg.tableSkipped || 0; }
     if (u + k > 0 && k / (u + k) > 0.25) add('warn', `The table round the mat has colours like the object in ${Math.round(k / (u + k) * 100)} % of places, so it helped less. For a tighter top, put the mat on a plain surface that contrasts with the object (a sheet of coloured card works).`); }
   add('warn', 'Hollows that no photo can see straight through (the inside of a cup, deep dents) come out filled in.');
   ch.replaceChildren(...li.map(([c, t]) => { const x = document.createElement('li'); const p = document.createElement('span'); p.className = 'pill ' + c; p.textContent = c === 'ok' ? 'OK' : c === 'warn' ? 'Note' : 'Check'; const sp = document.createElement('span'); sp.textContent = t; x.append(p, sp); return x; })); }
+function applyRealSize(quiet) { const m = S.model; if (!m || !m.free) return; const mm = +$('realMM').value; if (!(mm > 0.5 && mm < 5000)) { if (!quiet) toast('Type the measured length in millimetres first.'); return; }
+  const s = meshStats(m.mesh), cur = $('realDim').value === 'h' ? s.size[2] : Math.max(s.size[0], s.size[1]); if (!(cur > 0)) return; const r = mm / cur;
+  for (let i = 0; i < m.mesh.pos.length; i++) m.mesh.pos[i] *= r; m.k *= r; S.freeK = m.k; S.freeSized = true; m.sized = true; showModel(); report(); if (!quiet) toast('Size set: every measurement now follows yours.'); }
+$('realApply').onclick = () => applyRealSize(false);
 function invalidateModel(clearView = true) { if (S.model) { S.model = null; modelGroup.clear(); $('stats').replaceChildren(); const d = document.createElement('div'); d.className = 'stat'; d.innerHTML = '<div class="k">Status</div><div class="v">Photos changed: build again</div>'; $('stats').append(d); $('checks').replaceChildren(); } syncButtons(); }
 
 // ===================== Files out =====================
@@ -2277,6 +2602,7 @@ async function startLive() {
   const v = $('liveVid'); v.srcObject = stream; try { await v.play(); } catch (e) {}
   for (let i = 0; i < 50 && !v.videoWidth; i++) await new Promise(r => setTimeout(r, 100));
   try { const tr = stream.getVideoTracks()[0], caps = tr.getCapabilities ? tr.getCapabilities() : {}; if (caps.focusMode && caps.focusMode.includes('continuous')) await tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+  if (S.surface === 'free') { if (S.photos.length) $('clearShots').onclick(); LIVE.tr = null; LIVE.caps = []; liveMsg('Point at the object on its surface', ''); }
   LIVE.sectors = BANDS.map(B => new Array(B.n).fill(0));
   for (const p of S.photos) if (p.cam && p.used) { const sc = sectorOf(p.cam.el, p.cam.az); if (sc) LIVE.sectors[sc[0]][sc[1]]++; }
   LIVE.group = 'live|' + v.videoWidth + 'x' + v.videoHeight; LIVE.fN = S.photos.filter(p => p.group === LIVE.group && p.fNorm).map(p => p.fNorm);
@@ -2284,7 +2610,7 @@ async function startLive() {
 }
 function stopLive() { LIVE.on = false; clearTimeout(LIVE.timer); if (LIVE.stream) for (const t of LIVE.stream.getTracks()) t.stop(); LIVE.stream = null;
   $('liveVid').srcObject = null; $('live').hidden = true; document.documentElement.classList.remove('live-open'); }
-async function finishLive(build) { stopLive(); const n = S.photos.length; if (!n) return;
+async function finishLive(build) { if (S.surface === 'free') return finishLiveFree(build); stopLive(); const n = S.photos.length; if (!n) return;
   setBusy(true, 'Placing the frames…'); await tick(); try { solveCameras(); invalidateModel(false); } finally { setBusy(false); }
   renderShots(); renderCover(); updateScene(); syncButtons(); if (S.sel < 0) selectShot(n - 1); else drawInsp();
   const ok = S.photos.filter(p => p.pose && p.used).length; $('loadMsg').hidden = false; $('loadMsg').textContent = `${ok} of ${n} frames are placed on the mat.`;
@@ -2293,7 +2619,7 @@ function liveLoop() { if (!LIVE.on) return; const t0 = performance.now();
   try { liveStep(); } catch (e) { console.error(e); }
   LIVE.timer = setTimeout(liveLoop, Math.max(25, 100 - (performance.now() - t0))); }
 function liveCountText() { const tot = BANDS.reduce((a, B) => a + B.n, 0), got = LIVE.sectors.reduce((a, r) => a + r.filter(Boolean).length, 0);
-  $('liveCount').textContent = `${got} / ${tot} angles · ${S.photos.length} frames`; $('liveDone').disabled = S.photos.length < 8; return { got, tot }; }
+  const nf = S.surface === 'free' ? (LIVE.caps || []).length : S.photos.length; $('liveCount').textContent = `${got} / ${tot} angles · ${nf} frames`; $('liveDone').disabled = nf < 8; return { got, tot }; }
 function liveDome() { const svg = $('liveDome'), ns = 'http://www.w3.org/2000/svg'; svg.replaceChildren(); const rr = e => (90 - Math.min(90, e)) / 90 * 74;
   const arc = (r1, r2, a1, a2) => { const p = (r, a) => `${(r * Math.cos(a)).toFixed(2)} ${(-r * Math.sin(a)).toFixed(2)}`; return `M${p(r2, a1)} A${r2} ${r2} 0 0 0 ${p(r2, a2)} L${p(r1, a2)} A${r1} ${r1} 0 0 1 ${p(r1, a1)} Z`; };
   BANDS.forEach((B, b) => { for (let i = 0; i < B.n; i++) { const a1 = i * 2 * Math.PI / B.n, a2 = (i + 1) * 2 * Math.PI / B.n, e = document.createElementNS(ns, 'path');
@@ -2301,6 +2627,7 @@ function liveDome() { const svg = $('liveDome'), ns = 'http://www.w3.org/2000/sv
   if (LIVE.cam) { const r = rr(Math.max(0, LIVE.cam.el)), a = LIVE.cam.az * Math.PI / 180, c = document.createElementNS(ns, 'circle');
     c.setAttribute('cx', r * Math.cos(a)); c.setAttribute('cy', -r * Math.sin(a)); c.setAttribute('r', 6); c.setAttribute('fill', '#F0954A'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', 2); svg.append(c); } }
 function liveStep() {
+  if (S.surface === 'free') return liveStepFree();
   const v = $('liveVid'), vw = v.videoWidth, vh = v.videoHeight; if (!vw || v.readyState < 2) return;
   const marks = detectAt(v, vw, vh, 800), ov = $('liveOv'); if (ov.width !== vw || ov.height !== vh) { ov.width = vw; ov.height = vh; }
   const ctx = ov.getContext('2d'); ctx.clearRect(0, 0, vw, vh); ctx.lineWidth = Math.max(3, vw / 320); ctx.strokeStyle = '#22c55e';
@@ -2326,6 +2653,9 @@ function liveStep() {
   if (sec && !LIVE.sectors[sec[0]][sec[1]]) {
     if (LIVE.steady >= 2 && !LIVE.busyCap && performance.now() - LIVE.lastCap > 600) { liveCapture(v, vw, vh, sec); liveMsg('Got it', 'good'); }
     else liveMsg(steady ? 'Hold still…' : 'Slow down and hold still', ''); return; }
+  liveGuide(sec);
+}
+function liveGuide(sec) {
   // this angle is done: point to the nearest empty one
   const b = sec ? sec[0] : 2, here = sec ? sec[1] : 0, B = BANDS[b];
   if (LIVE.sectors[b].some(x => !x)) { let best = 99, dir = 1; for (let i = 0; i < B.n; i++) if (!LIVE.sectors[b][i]) { const d = ((i - here) % B.n + B.n) % B.n, dd = Math.min(d, B.n - d); if (dd < best) { best = dd; dir = d <= B.n - d ? 1 : -1; } }
@@ -2333,6 +2663,36 @@ function liveStep() {
   const left = BANDS.map((x, i) => LIVE.sectors[i].some(y => !y) ? i : -1).filter(i => i >= 0), next = left.sort((a, c) => Math.abs(a - b) - Math.abs(c - b))[0];
   liveMsg(next > b ? (next === 2 ? 'Now a few from straight above the object' : 'Now raise the phone higher and go round again') : 'Now lower the phone and go round again', '');
 }
+// Without a mat: every step the table surface is followed; a frame is kept each time the phone reaches an angle not yet covered.
+function liveStepFree() {
+  const v = $('liveVid'), vw = v.videoWidth, vh = v.videoHeight; if (!vw || v.readyState < 2) return;
+  const work = +$('work').value || 1024, sc = Math.min(1, work / Math.max(vw, vh)), W = Math.round(vw * sc), H = Math.round(vh * sc), cv = toCanvas(v, vw, vh, W, H);
+  if (!LIVE.tr) { LIVE.tr = freeTracker(W, H); LIVE.caps = []; LIVE.dim = [W, H]; }
+  const ov = $('liveOv'); if (ov.width !== vw || ov.height !== vh) { ov.width = vw; ov.height = vh; } const ctx = ov.getContext('2d'); ctx.clearRect(0, 0, vw, vh);
+  const tr = LIVE.tr, ex = {}, r = tr.push(cv, performance.now() / 1000, ex);
+  if (!r.ok) { LIVE.cam = null; liveDome(); liveMsg(r.why === 'flat' ? 'Point at the object on its surface. The surface needs some pattern or grain' : 'Lost the surface: go back a little, slowly', 'warn'); return; }
+  ctx.fillStyle = '#22c55e'; const k = vw / tr.w, rad = Math.max(3, vw / 300), uv = r.frame.uv; for (let i = 0; i < r.n && 2 * i + 1 < uv.length; i++) { ctx.beginPath(); ctx.arc(uv[2 * i] * k + vw / 2, uv[2 * i + 1] * k + vh / 2, rad, 0, 7); ctx.fill(); }
+  LIVE.sectors = BANDS.map(B => new Array(B.n).fill(0)); for (const c of LIVE.caps) { const cm = tr.camOf(c); const s2 = cm && sectorOf(cm.el, cm.az); if (s2) LIVE.sectors[s2[0]][s2[1]]++; }
+  const cam = tr.camNow(); LIVE.cam = cam ? { el: cam.el, az: cam.az } : null; liveDome(); const { got, tot } = liveCountText();
+  if (got >= tot) { liveMsg('Every angle is covered. Building the model…', 'good'); finishLive(true); return; }
+  if (!cam) return; const sec = sectorOf(cam.el, cam.az);
+  if (cam.el < BANDS[0].lo) { liveMsg('Raise the phone: look down at the object more', 'warn'); return; }
+  if (sec && !LIVE.sectors[sec[0]][sec[1]]) {
+    if (r.move < 6 && r.n >= 18 && performance.now() - LIVE.lastCap > 300) { ex.cap = cv; LIVE.caps.push(r.frame); LIVE.lastCap = performance.now(); const fl = $('liveFlash'); fl.classList.add('on'); setTimeout(() => fl.classList.remove('on'), 80); try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} liveMsg(LIVE.caps.length < 3 ? 'Found the surface. Walk slowly round the object' : 'Got it', 'good'); }
+    else liveMsg('Slow down a little', ''); return; }
+  liveGuide(sec);
+}
+async function finishLiveFree(build) { const tr = LIVE.tr, dim = LIVE.dim; stopLive(); LIVE.tr = null; LIVE.caps = []; if (!tr || tr.count < 2) return;
+  const msg = $('loadMsg'); msg.hidden = false; let n = 0; setBusy(true, 'Working out where each frame was taken from…'); await tick();
+  try { const fin = tr.finish(), caps = fin ? fin.frames.filter(fr => fr.extra && fr.extra.cap) : [];
+    if (!fin || fin.frames.length < 8 || caps.length < 6) { msg.textContent = !fin || fin.frames.length < 8 ? 'Could not scan: ' + FREE_FAIL : 'Too few angles were kept: scan again and walk all the way round the object.'; return; }
+    S.freeInfo = { fN: fin.fN, res: fin.res, points: fin.points, tracked: fin.frames.length, sampled: tr.frames.length };
+    for (const fr of caps) { await addFreeSource(fr.extra.cap, dim[0], dim[1], 'live ' + (++n), fr, fin.fN, { src: 'live', group: 'live' }); fr.extra.cap = null; }
+    invalidateModel(false); msg.textContent = `${n} frames kept, each placed on the surface.`;
+  } catch (e) { console.error(e); msg.textContent = 'Could not scan: ' + e.message; }
+  finally { setBusy(false); }
+  renderShots(); renderCover(); updateScene(); syncButtons(); if (S.photos.length) selectShot(S.photos.length - 1); else drawInsp();
+  if (build && n >= 6) { $('buildCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); buildModel(); } }
 async function liveCapture(v, vw, vh, sec) { LIVE.busyCap = true; LIVE.lastCap = performance.now();
   const fl = $('liveFlash'); fl.classList.add('on'); setTimeout(() => fl.classList.remove('on'), 80); try { navigator.vibrate && navigator.vibrate(25); } catch (e) {}
   try { const ph = await addSource(v, vw, vh, 'live ' + (++LIVE.n), { src: 'live', group: LIVE.group });
@@ -2353,13 +2713,17 @@ function syncButtons() { const placed = S.photos.filter(p => p.used && p.pose).l
   for (const id of ['dl3mf', 'dlStl', 'dlObj']) $(id).disabled = S.busy || !S.model; }
 function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, ms || 3600); }
 $('vidIn').onchange = e => { const f = e.target.files; addFiles(f).finally(() => { e.target.value = ''; }); };
-$('clearShots').onclick = () => { for (const p of S.photos) p.bmp.close && p.bmp.close(); S.photos = []; S.sel = -1; invalidateModel(); renderShots(); renderCover(); drawInsp(); updateScene(); $('loadMsg').hidden = true; };
+$('clearShots').onclick = () => { for (const p of S.photos) p.bmp.close && p.bmp.close(); S.photos = []; S.sel = -1; S.table = null; S.objHist = null; S.freeK = 1; S.freeSized = false; S.freeInfo = null; $('realMM').value = ''; invalidateModel(); renderShots(); renderCover(); drawInsp(); updateScene(); $('loadMsg').hidden = true; };
 $('buildBtn').onclick = buildModel;
 for (const id of ['tLum', 'tChroma', 'pad', 'useTable']) $(id).addEventListener('change', () => drawInsp());
 $('work').addEventListener('change', () => toast('The new photo size applies to photos you add from now on.'));
 function setSeg(attr, val) { document.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === val))); }
 document.querySelectorAll('[data-paper]').forEach(b => b.onclick = () => { S.paper = b.dataset.paper; setSeg('paper', S.paper); });
 document.querySelectorAll('[data-inner]').forEach(b => b.onclick = () => { S.inner = b.dataset.inner; setSeg('inner', S.inner); buildMatMesh(); drawInsp(); });
+function setSurface(v, quiet) { v = v === 'mat' ? 'mat' : 'free'; if (v !== S.surface && S.photos.length) { $('clearShots').onclick(); if (!quiet) toast('Scan cleared: frames from one kind of scan cannot be used for the other.'); }
+  S.surface = v; setSeg('surface', v); document.body.classList.toggle('free', v === 'free'); $('matCard').hidden = v !== 'mat'; matGroup.visible = v === 'mat' && $('vMat').getAttribute('aria-pressed') === 'true';
+  document.querySelector('[data-ov="markers"]').textContent = v === 'free' ? 'Surface points' : 'Markers'; renderCover(); }
+document.querySelectorAll('[data-surface]').forEach(b => b.onclick = () => setSurface(b.dataset.surface));
 // version badge and history
 $('verBtn').textContent = 'v' + APP_VERSION; $('verBtn').title = VERSION_RULE;
 $('verBtn').onclick = () => { const box = $('newsList'); box.replaceChildren(...CHANGELOG.map(r => { const d = document.createElement('div'); d.className = 'rel'; const h = document.createElement('h3'); h.textContent = 'v' + r.v; const s = document.createElement('span'); s.textContent = r.date; h.append(s); const u = document.createElement('ul'); for (const it of r.items) { const l = document.createElement('li'); l.textContent = it; u.append(l); } d.append(h, u); return d; })); $('news').showModal(); };
@@ -2379,6 +2743,7 @@ const cfgId = () => 'cfg-' + Date.now().toString(36) + Math.random().toString(36
 let CFG = { configs: [], active: null };
 const currentSettings = () => settingsNow();
 async function applySettings(st) {
+  setSurface(st.surface === 'free' ? 'free' : 'mat', true); // setups saved before 1.3 were made for the mat
   if (st.paper === 'a4' || st.paper === 'letter') { S.paper = st.paper; setSeg('paper', S.paper); }
   if (st.inner === 'white' || st.inner === 'black') { S.inner = st.inner; setSeg('inner', S.inner); buildMatMesh(); }
   const num = (id, v) => { if (typeof v === 'number' && isFinite(v)) $(id).value = String(v); };
@@ -2472,8 +2837,8 @@ $('cfgFile').addEventListener('change', async e => { const f = e.target.files &&
   cfgStore.load().then(() => { CFG.active = null; syncCfgSel(); }).catch(() => {}); }
 
 // ===================== Start =====================
-buildMatMesh(); resize(); resetView(); renderShots(); renderCover(); drawInsp(); syncButtons();
+buildMatMesh(); setSurface('free', true); resize(); resetView(); renderShots(); renderCover(); drawInsp(); syncButtons();
 if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { S.downloads = d; }).catch(() => {});
 // hooks for automated tests
-window.__mss = { S, addFiles, buildModel, matCanvas, MAT, meshStats, solveCameras, segment };
+window.__mss = { S, addFiles, buildModel, matCanvas, MAT, meshStats, solveCameras, segment, freeTracker, FREE, setSurface, applyRealSize, tableFree, objectFree, carve, projMatrix, largestPart };
 </script>
